@@ -11,10 +11,9 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 
 ## Content boundaries
 
-- This release is bank-first. Keep the public portal and navigation focused on
-  bank connections, synchronization, immutable transactions, schedules,
-  assignments, rules, dashboard, usage, and connector logs.
-- Do not publish payment paths, payment navigation, or transaction
+- Document only operations present in the reviewed public customer OpenAPI
+  snapshot. Do not document unlisted products or speculative capabilities.
+- Bank transaction records are immutable. Do not document transaction
   create/update/delete operations.
 - Do not add platform administration endpoints, bootstrap operations, or internal product/billing CRUD.
 - Do not add server-to-server integration credentials or special integration contracts.
@@ -22,19 +21,30 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 - Do not copy source code from the server repository into this repository.
 - Example values must be synthetic.
 
+## Public repository hygiene
+
+- Every tracked file must be safe for customers, contributors, and public
+  review.
+- Never commit chat or user wording, internal priorities, customer status,
+  personal test preferences, temporary delivery decisions, or private
+  roadmaps.
+- Keep internal workflow and planning context only in the workspace-root
+  private `ai/` documentation. Translate durable decisions into neutral
+  customer-facing behavior or contributor rules before adding them here.
+
 ## Writing style
 
-- Write in Turkish for the initial release.
+- Write customer-facing documentation in Turkish.
 - Address the Tahsil customer directly and use concise, active sentences.
 - Use sentence case for headings and backticks for paths, headers, and code identifiers.
 - Keep the API reference generated from `openapi/openapi.yaml`; use MDX for task-oriented guides.
 
 ## Verification
 
-Do not run tests after each documentation edit. Run `npm run ci` once in the
-final pre-push verification. The content guard must report exactly 54 customer
-operations and reject payment, transaction mutation, private platform, or
-special integration shapes.
+Run `npm run ci` as the final verification before publishing documentation
+changes. The content guard must report exactly 54 customer operations and
+reject out-of-scope operations, transaction mutations, private platform
+surfaces, and special integration shapes.
 
 ## Server contract synchronization
 
