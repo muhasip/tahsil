@@ -1,19 +1,32 @@
 ---
-title: "Kullanıcı erişim politikaları"
-description: "Kullanıcı IP ve zaman aralığı güvenlik politikaları."
+title: "API erişim güvenliği"
+description: "API credential saklama, kapsam ve ağ güvenliği ilkeleri."
 icon: "shield-check"
 ---
 
-Kullanıcı erişimi IP aralığı ve zaman penceresi politikalarıyla sınırlandırılabilir. Politikalar kullanıcı oturumunda uygulanır ve güvenlik olayları kararlı hata kodlarıyla döner.
+API entegrasyonunu credential, firma ve kapsam sınırlarını birlikte uygulayarak
+koruyun. `x-api-key` tanımlayıcıdır; `x-api-secret` gizlidir ve yalnız backend
+tarafından gönderilmelidir.
 
-Başlıca alanlar:
+## Uygulama kontrol listesi
 
-- İzin verilen IP/CIDR aralıkları
-- IANA timezone ile erişim zaman pencereleri
-- Kullanıcı profili üzerinden güvenli politika güncelleme
+- Production, test ve geliştirme ortamlarına ayrı credential verin.
+- Secret'ı secret manager içinde saklayın; kaynak koduna veya frontend'e
+  koymayın.
+- İstek ve hata loglarında iki kimlik header'ını da maskeleyin.
+- Credential'a yalnız gerekli `bank:*` kapsamlarını verin.
+- Firma başına ayrı credential kullanın; `x-company-id` değerini sabit ve
+  doğrulanmış yapılandırmadan alın.
+- `401` ve `403` artışlarını izleyin; şüpheli credential'ı revoke edin.
+- Retry uygularken yalnız geçici `502/503` hatalarını sınırlı exponential
+  backoff ve jitter ile tekrar edin.
 
-Kullanıcı kendi profilindeki izin verilen alanları `PATCH /auth/me` ile güncelleyebilir. Firma ve platform yönetim ayarları müşteri API'sinin parçası değildir.
+`401 API_KEY_REQUIRED`, gerekli header çiftinin bulunmadığını;
+`401 INVALID_API_CREDENTIAL`, credential'ın geçersiz, süresi dolmuş veya revoke
+edilmiş olduğunu; `403 API_SCOPE_REQUIRED`, gerekli kapsamın bulunmadığını
+gösterir.
 
 <Note>
-  Bu portal web ve mobil uygulamaların kullandığı normal kullanıcı API'sini anlatır. Sunucudan sunucuya entegrasyon sözleşmeleri bu portalın kapsamında değildir.
+  API credential oluşturma ve revoke işlemleri Tahsil arayüzünde yapılır. Bu
+  portal yalnız banka entegrasyon sözleşmesini açıklar.
 </Note>

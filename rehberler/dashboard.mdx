@@ -8,16 +8,17 @@ veritabanı sorgusu kabul etmez; yalnız katalogdaki filtre, grup, metrik ve
 sıralama alanlarını çalıştırır. Desteklenen yüzeyi önce
 `GET /banks/dashboard/catalog` ile okuyun.
 
-Mavi Rota'nın son 30 gündeki gelen Akbank hareketlerini para birimine göre
+Mavi Rota'nın son 30 gündeki gelen Aktifbank hareketlerini para birimine göre
 özetlemek için:
 
 ```bash
 curl --request POST \
   --url https://api.tahsil.dev/banks/dashboard/query \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --header "content-type: application/json" \
-  --data '{"range":{"preset":"last_30d","timezone":"Europe/Istanbul"},"filters":{"bankCode":["akbank"],"currency":["TRY"],"incoming":true,"accountId":["66b0f09a8f10000000000101"]},"groupBy":["bankCode","currency"],"metrics":["count","sum(amount)"],"sort":[{"field":"sumAmount","direction":"desc"}],"limit":20}'
+  --data '{"range":{"preset":"last_30d","timezone":"Europe/Istanbul"},"filters":{"bankCode":["aktifbank"],"currency":["TRY"],"incoming":true,"accountId":["66b0f09a8f10000000000101"]},"groupBy":["bankCode","currency"],"metrics":["count","sum(amount)"],"sort":[{"field":"sumAmount","direction":"desc"}],"limit":20}'
 ```
 
 ```json
@@ -26,7 +27,7 @@ curl --request POST \
   "result": {
     "rows": [
       {
-        "bankCode": "akbank",
+        "bankCode": "aktifbank",
         "currency": "TRY",
         "count": 148,
         "sumAmount": 1284200.75
@@ -57,8 +58,8 @@ curl --request POST \
 - Desteklenen gruplar ve metrikler katalogdan okunmalıdır.
 - `limit` 1–500 aralığındadır.
 - Para birimleri otomatik çevrilmez; sonuçlar `currency` kırılımını korur.
-- `x-company-ids` ile çoklu firma okuması yalnız kullanıcının yetkili olduğu
-  firmalarda çalışır.
+- API credential tek firma kapsamlıdır. `x-company-ids` gönderirseniz yalnız
+  credential'ın bağlı olduğu tek firma kimliğini içerebilir.
 
 Desteklenmeyen grup, metrik veya sıralama alanı `422` döndürür. Uygulamanızda
 alan listesini sabitlemek yerine katalog cevabını kullanın.

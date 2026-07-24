@@ -6,8 +6,9 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 
 - Public customer API source: `https://api.tahsil.dev/openapi`
 - Reviewed snapshot: `openapi/openapi.yaml`
-- Authentication: Bearer user session only
-- Tenant scope: `x-company-id` for writes and optional `x-company-ids` for multi-company reads
+- Authentication: `x-api-key` and `x-api-secret` in the same request
+- Tenant scope: every API credential belongs to one company; `x-company-id` is
+  required for writes and, when sent on reads, must match that company
 
 ## Content boundaries
 
@@ -16,8 +17,11 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 - Bank transaction records are immutable. Do not document transaction
   create/update/delete operations.
 - Do not add platform administration endpoints, bootstrap operations, or internal product/billing CRUD.
-- Do not add server-to-server integration credentials or special integration contracts.
-- Do not mention or expose the provider service, bank credential values, tokens, cookies, request bodies with real customer data, or internal infrastructure.
+- Do not add user-session, registration, password, company-membership, or API
+  credential management endpoints. Those are first-party application surfaces.
+- Do not mention or expose the provider service address, bank credential
+  values, user tokens, cookies, request bodies with real customer data, or
+  internal infrastructure.
 - Do not copy source code from the server repository into this repository.
 - Example values must be synthetic.
 
@@ -42,9 +46,9 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 ## Verification
 
 Run `npm run ci` as the final verification before publishing documentation
-changes. The content guard must report exactly 54 customer operations and
-reject out-of-scope operations, transaction mutations, private platform
-surfaces, and special integration shapes.
+changes. The content guard must report exactly 48 customer operations and
+reject Bearer or auth surfaces, incomplete API credential security,
+out-of-scope operations, transaction mutations, and private platform surfaces.
 
 ## Server contract synchronization
 

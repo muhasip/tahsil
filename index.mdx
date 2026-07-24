@@ -28,14 +28,16 @@ tek biçimde toplar ve hareketleri harici kayıtlarla eşleştirmenizi sağlar.
 
 ## Önerilen entegrasyon sırası
 
-1. Bearer oturumu açın ve `/auth/me` ile Mavi Rota Teknoloji A.Ş. üyeliğini
-   doğrulayın.
-2. `x-company-id: 66b0f09a8f10000000000001` ile Akbank bağlantısını oluşturun.
-3. Credential, setup ve sync adımlarını tamamlayın.
-4. `GET /banks/transactions` ile `txn-akbank-202607150001` hareketini okuyun.
-5. Hareketi manuel atama veya önizlenmiş bir kuralla `invoice/INV-2026-1042`
+1. Mavi Rota Teknoloji A.Ş. için gerekli kapsamları taşıyan bir API
+   credential oluşturun.
+2. Her istekte `x-api-key` ve `x-api-secret` header'larını birlikte gönderin.
+3. `x-company-id: 66b0f09a8f10000000000001` ile Aktifbank bağlantısını
+   oluşturup iki IBAN'ı kaydedin.
+4. Setup ve sync adımlarını tamamlayın.
+5. `GET /banks/transactions` ile `txn-aktifbank-202607150001` hareketini okuyun.
+6. Hareketi manuel atama veya önizlenmiş bir kuralla `invoice/INV-2026-1042`
    kaydına bağlayın.
-6. Schedule, dashboard, usage ve connector loglarını izleyin.
+7. Schedule, dashboard, usage ve connector loglarını izleyin.
 
 <Note>
   Banka hareketleri banka senkronizasyonuyla oluşur ve finansal kayıt olarak
@@ -53,8 +55,8 @@ listelerinde `paginate`, cursor listelerinde `pageInfo` bulunur.
   "result": [
     {
       "id": "66b0f09a8f10000000000501",
-      "providerStamp": "txn-akbank-202607150001",
-      "bankCode": "akbank",
+      "providerStamp": "txn-aktifbank-202607150001",
+      "bankCode": "aktifbank",
       "currency": "TRY",
       "incoming": true,
       "amount": 42750.5
@@ -78,6 +80,7 @@ bağlayın.
 
 Salt okunur operasyonları API referansındaki **Test Request** alanından
 doğrudan production API'ye gönderebilirsiniz. Mintlify proxy'si kullanılmaz.
-Yalnız kısa ömürlü bir test access token'ı girin; parola, refresh token veya
-banka credential'ı paylaşmayın. Yazma operasyonları portalda kopyalanabilir
-örnek olarak kalır.
+Yalnız bu amaç için oluşturulmuş, gerektiğinde revoke edebileceğiniz bir test
+API credential kullanın. `x-api-key` ve `x-api-secret` değerlerini birlikte
+girin; banka credential'ı paylaşmayın. Yazma operasyonları portalda
+kopyalanabilir örnek olarak kalır.

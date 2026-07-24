@@ -23,9 +23,9 @@ bulunduğunda `code` üzerine kurun.
 | HTTP | Anlam |
 | --- | --- |
 | `400` | Eksik tenant header veya geçersiz istek |
-| `401` | Bearer oturumu geçersiz veya eksik |
+| `401` | API credential eksik, geçersiz, süresi dolmuş veya revoke edilmiş |
 | `402` | Paket ya da kullanım limiti reddi |
-| `403` | Rol, firma, IP veya zaman politikası reddi |
+| `403` | API kapsamı veya firma sınırı reddi |
 | `404` | Firma kapsamında kayıt bulunamadı |
 | `405` | Provider kaynaklı banka hareketine yazma denendi |
 | `409` | Duplicate bağlantı veya optimistic version çakışması |
@@ -39,6 +39,33 @@ Hareket sorgularında `TRANSACTION_AMOUNT_RANGE_INVALID`,
 `TRANSACTION_CURSOR_PAGE_SIZE_INVALID`; hareket yazma denemesinde
 `TRANSACTION_WRITE_NOT_ALLOWED` dönebilir. Erişim politikalarında
 `ACCESS_IP_DENIED` ve `ACCESS_TIME_DENIED` kodları kullanılabilir.
+
+## API credential hataları
+
+| HTTP | Kod | Anlam |
+| --- | --- | --- |
+| `401` | `API_KEY_REQUIRED` | `x-api-key` ve `x-api-secret` çifti eksik |
+| `401` | `INVALID_API_CREDENTIAL` | Credential geçersiz, süresi dolmuş veya revoke edilmiş |
+| `403` | `API_SCOPE_REQUIRED` | Endpoint için gerekli `bank:*` kapsamı yok |
+
+Kimlik doğrulama hatalarında anahtar veya secret değerini loglamayın.
+
+## Çoklu IBAN hataları
+
+| HTTP | Kod | Anlam |
+| --- | --- | --- |
+| `422` | `BANK_ACCOUNT_TARGET_REQUIRED` | Banka bağlantısı için en az bir hedef IBAN gerekir |
+| `422` | `BANK_ACCOUNT_TARGET_INVALID` | Bir hedef IBAN biçim veya checksum doğrulamasından geçmedi |
+| `422` | `BANK_ACCOUNT_TARGET_DUPLICATE` | Normalize edilmiş hedef listesinde tekrar var |
+| `422` | `BANK_ACCOUNT_TARGET_LIMIT_EXCEEDED` | Bir bağlantıdaki hedef sayısı 10 sınırını aştı |
+| `502` | `BANK_ACCOUNT_TARGET_QUERY_FAILED` | Hedeflerden biri için banka sorgusu tamamlanamadı |
+| `502` | `PROVIDER_STAMP_COLLISION` | Farklı hesap hareketleri aynı provider stamp ile döndü |
+
+`BANK_ACCOUNT_TARGET_QUERY_FAILED` cevabındaki güvenli `meta.targetIndex`
+alanını ve connector logundaki correlation kimliğini kullanarak hatalı hedef
+sırasını bulun.
+`PROVIDER_STAMP_COLLISION` durumunda hareketleri birleştirmeyin veya istemci
+tarafında üretmeyin; correlation kimliğiyle destek kaydı oluşturun.
 
 Geçici `502/503` hatalarında exponential backoff ve jitter uygulayın.
 Senkronizasyon tekrarlarında idempotency davranışını koruyun.

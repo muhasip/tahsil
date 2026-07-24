@@ -8,12 +8,11 @@ servers:
   - url: https://api.tahsil.dev
     description: Production
 security:
-  - bearerAuth: []
+  - apiKeyAuth: []
+    apiSecretAuth: []
 tags:
   - name: Sistem - Sağlık
     description: Servis canlılığı ve bağımlılık hazır olma kontrolleri.
-  - name: Kimlik - Oturum
-    description: Kullanıcı oturumu, token yenileme ve profil işlemleri.
   - name: Banka - Bağlantılar
     description: Banka bağlantısı, credential, setup, sync, health ve kullanım işlemleri.
   - name: Banka - Hareketler
@@ -62,6 +61,7 @@ paths:
   /banks/usage:
     get:
       operationId: getBanksUsage
+      x-required-scope: bank:read
       tags:
         - Banka - Bağlantılar
       summary: Banka kullanım ve kalan limitlerini getir
@@ -84,14 +84,13 @@ paths:
           $ref: "#/components/responses/ErrorResponse"
         "503":
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /banks/accounts:
     get:
       operationId: getBanksAccounts
+      x-required-scope: bank:read
       tags:
         - Banka - Bağlantılar
       summary: Provider alt hesaplarıyla banka bağlantılarını listele
@@ -100,7 +99,7 @@ paths:
           $ref: "#/components/responses/BankAccountListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -118,13 +117,12 @@ paths:
             type: integer
             minimum: 1
             maximum: 250
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     post:
       operationId: postBanksAccounts
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Firmaya yeni banka bağlantısı ekle
@@ -151,8 +149,6 @@ paths:
           schema:
             type: string
           description: Yazma işleminin hedef firma kimliği.
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: simple
@@ -161,6 +157,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       operationId: getBanksAccountsById
+      x-required-scope: bank:read
       tags:
         - Banka - Bağlantılar
       summary: Banka bağlantısı detayını getir
@@ -169,17 +166,16 @@ paths:
           $ref: "#/components/responses/BankAccountResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     put:
       operationId: putBanksAccountsById
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Banka bağlantısını güncelle
@@ -201,13 +197,12 @@ paths:
           schema:
             type: string
           description: Yazma işleminin hedef firma kimliği.
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: simple
     delete:
       operationId: deleteBanksAccountsById
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Banka bağlantısını kaldır
@@ -225,21 +220,18 @@ paths:
           schema:
             type: string
           description: Yazma işleminin hedef firma kimliği.
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: simple
   /banks/provider/variables:
     get:
       operationId: getBanksProviderVariables
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Provider bağlantı alanlarını listele
       description: Yalnız alan tanımlarını döndürür; provider credential değerleri hiçbir zaman dönmez.
         Tarih alanları saklanan credential değil, hareket sorgusu kontrolleridir.
-      security:
-        - bearerAuth: []
       responses:
         "200":
           $ref: "#/components/responses/ProviderVariablesListResponse"
@@ -259,13 +251,12 @@ paths:
           type: string
     get:
       operationId: getBanksProviderVariablesByBankCode
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Bankanın provider bağlantı alanlarını getir
-      description: Firma admini veya operator Bearer token'ı gerektirir; provider envelope'unu açığa
-        çıkarmadan metadata'yı Core üzerinden iletir.
-      security:
-        - bearerAuth: []
+      description: bank:connections scope'u gerektirir; provider envelope'unu açığa çıkarmadan metadata'yı
+        Core üzerinden iletir.
       responses:
         "200":
           $ref: "#/components/responses/ProviderVariablesResponse"
@@ -291,12 +282,11 @@ paths:
         description: Provider bağlantısının hedef firma kimliği.
     get:
       operationId: getBanksAccountsByIdCredentials
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Şifrelenmiş credential durumunu getir
       description: Yalnız şifreleme metadata'sını döndürür; provider gizli değerleri hiçbir zaman dönmez.
-      security:
-        - bearerAuth: []
       responses:
         "200":
           $ref: "#/components/responses/BankCredentialStatusResponse"
@@ -307,12 +297,14 @@ paths:
           playground: interactive
     put:
       operationId: putBanksAccountsByIdCredentials
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Provider credential bilgilerini şifreleyerek kaydet
-      description: Firma admini veya operator Bearer token'ı gerektirir.
-      security:
-        - bearerAuth: []
+      description: bank:connections scope'u gerektirir. Repeatable hesap hedefleri eksik, biçim/checksum
+        açısından geçersiz, yinelenmiş veya 10 öğe sınırını aşmışsa sırasıyla
+        BANK_ACCOUNT_TARGET_REQUIRED, BANK_ACCOUNT_TARGET_INVALID, BANK_ACCOUNT_TARGET_DUPLICATE
+        veya BANK_ACCOUNT_TARGET_LIMIT_EXCEEDED döner.
       requestBody:
         required: true
         content:
@@ -329,12 +321,11 @@ paths:
           playground: simple
     delete:
       operationId: deleteBanksAccountsByIdCredentials
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Provider credential bilgilerini kaldır
-      description: Firma admini veya operator Bearer token'ı gerektirir.
-      security:
-        - bearerAuth: []
+      description: bank:connections scope'u gerektirir.
       responses:
         "200":
           $ref: "#/components/responses/BankCredentialStatusResponse"
@@ -353,6 +344,7 @@ paths:
           type: string
     get:
       operationId: getBanksAccountsByIdHealth
+      x-required-scope: bank:read
       tags:
         - Banka - Bağlantılar
       summary: Bağlantı sağlık özetini getir
@@ -361,8 +353,6 @@ paths:
           $ref: "#/components/responses/BankConnectionHealthResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
@@ -377,12 +367,14 @@ paths:
         description: Provider bağlantısının hedef firma kimliği.
     post:
       operationId: postBanksAccountsByIdSetup
+      x-required-scope: bank:connections
       tags:
         - Banka - Bağlantılar
       summary: Provider alt hesaplarını keşfet ve kaydet
-      description: Credential değerlerini yalnız bellekte çözer ve maskelenmiş provider denetim olayı kaydeder.
-      security:
-        - bearerAuth: []
+      description: Credential değerlerini yalnız bellekte çözer ve maskelenmiş provider denetim olayı
+        kaydeder. Repeatable IBAN hedefleri provider'a sırayla tekil değerler olarak gönderilir;
+        bütün hedefler başarılı olmadan alt hesap snapshot'ı değiştirilmez. Hedef sorgusu başarısız
+        olursa 502 BANK_ACCOUNT_TARGET_QUERY_FAILED döner.
       responses:
         "200":
           $ref: "#/components/responses/BankSetupResponse"
@@ -404,13 +396,15 @@ paths:
         description: Provider bağlantısının hedef firma kimliği.
     post:
       operationId: postBanksAccountsByIdSync
+      x-required-scope: bank:operate
       tags:
         - Banka - Bağlantılar
       summary: Idempotent manuel banka senkronizasyonu çalıştır
-      description: Firma admini veya operator Bearer token'ı gerektirir; firma, banka ve providerStamp
-        alanlarıyla idempotent kayıt sağlar.
-      security:
-        - bearerAuth: []
+      description: bank:operate scope'u gerektirir; firma, banka ve providerStamp alanlarıyla idempotent
+        kayıt sağlar. Repeatable IBAN hedefleri sırayla sorgulanır, sonuçlar bellekte birleştirilir
+        ve hedeflerden biri başarısız olursa kısmi hareket yazılmaz. Hedef sorgusu hataları 502
+        BANK_ACCOUNT_TARGET_QUERY_FAILED, farklı alt hesaplara bağlanan aynı stamp ise 502
+        PROVIDER_STAMP_COLLISION döndürür.
       requestBody:
         required: false
         content:
@@ -434,6 +428,7 @@ paths:
   /banks/transactions/export:
     get:
       operationId: getBanksTransactionsExport
+      x-required-scope: bank:read
       tags:
         - Banka - Hareketler
       summary: Filtrelenmiş banka hareketlerini CSV olarak dışa aktar
@@ -592,14 +587,13 @@ paths:
           $ref: "#/components/responses/ErrorResponse"
         "413":
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /banks/transactions:
     get:
       operationId: getBanksTransactions
+      x-required-scope: bank:read
       tags:
         - Banka - Hareketler
       summary: Banka hareketlerini listele
@@ -788,8 +782,6 @@ paths:
             type: integer
             minimum: 1
             maximum: 250
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
@@ -798,6 +790,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       operationId: getBanksTransactionsById
+      x-required-scope: bank:read
       tags:
         - Banka - Hareketler
       summary: Banka hareketi detayını getir
@@ -806,18 +799,17 @@ paths:
           $ref: "#/components/responses/BankTransactionResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /banks/transaction-rules:
     get:
       operationId: getBanksTransactionRules
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket eşleştirme kurallarını listele
@@ -876,18 +868,15 @@ paths:
           $ref: "#/components/responses/TransactionRuleListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     post:
       operationId: postBanksTransactionRules
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket eşleştirme kuralı oluştur
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/XCompanyIdRequired"
       requestBody:
@@ -909,6 +898,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       operationId: getBanksTransactionRulesById
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket kuralı detayını getir
@@ -920,18 +910,15 @@ paths:
           $ref: "#/components/responses/TransactionRuleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     put:
       operationId: putBanksTransactionRulesById
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket kuralını sürüm kontrolüyle güncelle
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/XCompanyIdRequired"
       requestBody:
@@ -950,11 +937,10 @@ paths:
           playground: simple
     delete:
       operationId: deleteBanksTransactionRulesById
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket kuralını arşivle
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/XCompanyIdRequired"
         - name: version
@@ -974,11 +960,10 @@ paths:
   /banks/transaction-rules/{id}/pause:
     patch:
       operationId: patchBanksTransactionRulesByIdPause
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket kuralını duraklat
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -999,11 +984,10 @@ paths:
   /banks/transaction-rules/{id}/resume:
     patch:
       operationId: patchBanksTransactionRulesByIdResume
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareket kuralını yeniden etkinleştir
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1024,11 +1008,10 @@ paths:
   /banks/transaction-rules/{id}/preview-runs:
     post:
       operationId: postBanksTransactionRulesByIdPreviewRuns
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Salt okunur geçmiş eşleşme önizlemesi başlat
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1048,11 +1031,10 @@ paths:
   /banks/transaction-rules/{id}/backfill-runs:
     post:
       operationId: postBanksTransactionRulesByIdBackfillRuns
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Tamamlanmış önizlemeden backfill başlat
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1073,6 +1055,7 @@ paths:
   /banks/transaction-rule-runs:
     get:
       operationId: getBanksTransactionRuleRuns
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Preview ve backfill çalışmalarını listele
@@ -1109,14 +1092,13 @@ paths:
           $ref: "#/components/responses/TransactionRuleRunListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /banks/transaction-rule-runs/{id}:
     get:
       operationId: getBanksTransactionRuleRunsById
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Kural çalışması ilerlemesini getir
@@ -1129,19 +1111,16 @@ paths:
           $ref: "#/components/responses/TransactionRuleRunResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /banks/transaction-rule-runs/{id}/retry:
     post:
       operationId: postBanksTransactionRuleRunsByIdRetry
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Başarısız kural çalışmasını yeniden dene
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1156,11 +1135,10 @@ paths:
   /banks/transaction-rule-runs/{id}/cancel:
     post:
       operationId: postBanksTransactionRuleRunsByIdCancel
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Bekleyen veya çalışan kural işini iptal et
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1175,6 +1153,7 @@ paths:
   /banks/transactions/{id}/assignments:
     get:
       operationId: getBanksTransactionsByIdAssignments
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Hareketin manuel ve otomatik atamalarını listele
@@ -1187,18 +1166,15 @@ paths:
           $ref: "#/components/responses/TransactionAssignmentListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     post:
       operationId: postBanksTransactionsByIdAssignments
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Harekete manuel referans veya etiket ata
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1227,11 +1203,10 @@ paths:
       - $ref: "#/components/parameters/XCompanyIdRequired"
     put:
       operationId: putBanksTransactionsByIdAssignmentsByAssignmentId
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Manuel hareket atamasını güncelle
-      security:
-        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -1248,11 +1223,10 @@ paths:
           playground: simple
     delete:
       operationId: deleteBanksTransactionsByIdAssignmentsByAssignmentId
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Manuel hareket atamasını sil
-      security:
-        - bearerAuth: []
       responses:
         "200":
           $ref: "#/components/responses/DeleteResultResponse"
@@ -1264,11 +1238,10 @@ paths:
   /banks/transactions/{id}/automation/retry:
     post:
       operationId: postBanksTransactionsByIdAutomationRetry
+      x-required-scope: bank:operate
       tags:
         - Banka - Otomasyon
       summary: Başarısız hareket otomasyonunu yeniden dene
-      security:
-        - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyIdRequired"
@@ -1283,6 +1256,7 @@ paths:
   /banks/account-query-schedules:
     get:
       operationId: getBanksAccountQuerySchedules
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlamalarını listele
@@ -1291,7 +1265,7 @@ paths:
           $ref: "#/components/responses/BankScheduleListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -1309,19 +1283,16 @@ paths:
             type: integer
             minimum: 1
             maximum: 250
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     post:
       operationId: postBanksAccountQuerySchedules
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlaması oluştur
       description: bankCode değerini firmaya ait bağlantıdan üretir ve nextRunAt alanını hesaplar.
-      security:
-        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -1348,6 +1319,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       operationId: getBanksAccountQuerySchedulesById
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlaması detayını getir
@@ -1356,22 +1328,19 @@ paths:
           $ref: "#/components/responses/BankScheduleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
     put:
       operationId: putBanksAccountQuerySchedulesById
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlamasını güncelle
-      security:
-        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -1395,11 +1364,10 @@ paths:
           playground: simple
     delete:
       operationId: deleteBanksAccountQuerySchedulesById
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlamasını sil
-      security:
-        - bearerAuth: []
       responses:
         "200":
           $ref: "#/components/responses/StatusResponse"
@@ -1420,12 +1388,11 @@ paths:
       - $ref: "#/components/parameters/Id"
     patch:
       operationId: patchBanksAccountQuerySchedulesByIdPause
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlamasını duraklat
       description: Aktif zamanlama lease'ini iptal eder; devam eden provider sonucu idempotent kalır.
-      security:
-        - bearerAuth: []
       responses:
         "200":
           $ref: "#/components/responses/StatusResponse"
@@ -1446,12 +1413,11 @@ paths:
       - $ref: "#/components/parameters/Id"
     patch:
       operationId: patchBanksAccountQuerySchedulesByIdResume
+      x-required-scope: bank:operate
       tags:
         - Banka - Zamanlamalar
       summary: Banka sorgu zamanlamasını yeniden etkinleştir
       description: nextRunAt değerini zamanlamanın saat dilimi ve çalışma kurallarına göre yeniden hesaplar.
-      security:
-        - bearerAuth: []
       responses:
         "200":
           $ref: "#/components/responses/StatusResponse"
@@ -1470,6 +1436,7 @@ paths:
   /banks/dashboard/catalog:
     get:
       operationId: getBanksDashboardCatalog
+      x-required-scope: bank:read
       tags:
         - Banka - Analitik
       summary: Dashboard sorgu kataloğunu getir
@@ -1478,18 +1445,17 @@ paths:
           $ref: "#/components/responses/DashboardCatalogResponse"
         "403":
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /banks/dashboard/query:
     post:
       operationId: postBanksDashboardQuery
+      x-required-scope: bank:read
       tags:
         - Banka - Analitik
       summary: Dashboard analitik sorgusunu çalıştır
@@ -1508,18 +1474,17 @@ paths:
           $ref: "#/components/responses/ErrorResponse"
         "422":
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
   /logs/bank-request-logs:
     get:
       operationId: getLogsBankRequestLogs
+      x-required-scope: bank:read
       tags:
         - Denetim - Connector Logları
       summary: Banka connector loglarını listele
@@ -1528,7 +1493,7 @@ paths:
           $ref: "#/components/responses/BankRequestLogListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -1613,8 +1578,6 @@ paths:
           schema:
             type: string
             format: date-time
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
@@ -1623,6 +1586,7 @@ paths:
       - $ref: "#/components/parameters/Id"
     get:
       operationId: getLogsBankRequestLogsById
+      x-required-scope: bank:read
       tags:
         - Denetim - Connector Logları
       summary: Banka connector logu detayını getir
@@ -1631,165 +1595,26 @@ paths:
           $ref: "#/components/responses/BankRequestLogResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
+      description: Firma header'ı verilmezse API credential'ın bağlı olduğu tek firma kapsamı kullanılır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-      security:
-        - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
-  /auth/login:
-    post:
-      operationId: postAuthLogin
-      tags:
-        - Kimlik - Oturum
-      summary: Kullanıcı oturumu aç ve token üret
-      security: []
-      parameters:
-        - $ref: "#/components/parameters/XAuthMode"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AuthLoginRequest"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-        "401":
-          $ref: "#/components/responses/ErrorResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /auth/refresh:
-    post:
-      operationId: postAuthRefresh
-      tags:
-        - Kimlik - Oturum
-      summary: Refresh token döndür ve yeni access token üret
-      security:
-        - {}
-        - refreshCookie: []
-      description: Tarayıcı dışı istemciler için body içindeki refreshToken değerini, web istemcileri için
-        HttpOnly refresh cookie'sini kabul eder.
-      parameters:
-        - $ref: "#/components/parameters/XAuthMode"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AuthRefreshRequest"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-        "401":
-          $ref: "#/components/responses/ErrorResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /auth/logout:
-    post:
-      operationId: postAuthLogout
-      tags:
-        - Kimlik - Oturum
-      summary: Refresh token oturumunu sonlandır
-      security:
-        - {}
-        - refreshCookie: []
-      description: Body içindeki refreshToken oturumunu veya HttpOnly refresh cookie oturumunu sonlandırır
-        ve cookie'yi temizler.
-      parameters:
-        - $ref: "#/components/parameters/XAuthMode"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AuthLogoutRequest"
-      responses:
-        "200":
-          $ref: "#/components/responses/StatusResponse"
-        default:
-          $ref: "#/components/responses/ErrorResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /auth/me:
-    get:
-      operationId: getAuthMe
-      tags:
-        - Kimlik - Oturum
-      summary: Aktif kullanıcı ve firma üyeliklerini getir
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-        "401":
-          $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: interactive
-    patch:
-      operationId: patchAuthMe
-      tags:
-        - Kimlik - Oturum
-      summary: Aktif kullanıcı profilini ve erişim politikasını güncelle
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AuthProfileUpdateRequest"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-        "400":
-          $ref: "#/components/responses/ErrorResponse"
-        "401":
-          $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: simple
-  /auth/change-password:
-    post:
-      operationId: postAuthChangePassword
-      tags:
-        - Kimlik - Oturum
-      summary: Kullanıcı şifresini değiştir ve refresh oturumlarını kapat
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AuthChangePasswordRequest"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-        "400":
-          $ref: "#/components/responses/ErrorResponse"
-        "401":
-          $ref: "#/components/responses/ErrorResponse"
-      security:
-        - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: simple
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-    refreshCookie:
+    apiKeyAuth:
       type: apiKey
-      in: cookie
-      name: tahsil_refresh
+      in: header
+      name: x-api-key
+      description: Tenant admin tarafından oluşturulan API anahtarının kimliği.
+    apiSecretAuth:
+      type: apiKey
+      in: header
+      name: x-api-secret
+      description: Yalnız oluşturma anında gösterilen API anahtarı secret değeri. x-api-key ile aynı
+        istekte gönderilir.
   parameters:
     Id:
       name: id
@@ -1817,18 +1642,8 @@ components:
       required: false
       schema:
         type: string
-      description: Okuma kapsamını daraltan opsiyonel, virgülle ayrılmış firma kimlikleri. Gönderilmezse
-        yetkili tüm firmalar kullanılır.
-    XAuthMode:
-      name: x-auth-mode
-      in: header
-      required: false
-      schema:
-        type: string
-        enum:
-          - cookie
-      description: Tarayıcı oturumlarında cookie olarak gönderilir. Refresh token HttpOnly cookie'de
-        saklanır ve JSON yanıta eklenmez.
+      description: API credential tek firma kapsamlıdır; gönderilirse credential firmasıyla eşleşen tek
+        kimlik içermelidir.
   responses:
     ErrorResponse:
       description: İstek başarısız oldu.
@@ -2437,6 +2252,13 @@ components:
       type: object
       required:
         - credentials
+      examples:
+        - credentials:
+            IBAN:
+              - TR330006100519786457841326
+        - credentials:
+            HesapNo:
+              - TR330006100519786457841326
       properties:
         credentials:
           type: object
@@ -2447,6 +2269,9 @@ components:
           description: AES-256-GCM ile şifrelenerek saklanan bankaya özel provider credential verisi. Yeni
             istemciler startDate ve endDate alanlarını BankSyncRequest içinde göndermelidir; eski
             saklanan tarihler yalnız manuel sync için kullanılır ve zamanlamalarda yok sayılır.
+            Aktifbank IBAN, VakıfBank ve Türkiye Finans HesapNo alanı 1-10 doğrulanmış Türk
+            IBAN'ından oluşan dizi kabul eder; legacy tek string değer şifrelenmeden önce tek
+            elemanlı diziye dönüştürülür.
     BankSyncRequest:
       type: object
       additionalProperties: false
@@ -2918,63 +2743,6 @@ components:
           type: integer
           minimum: 1
           maximum: 500
-    AuthLoginRequest:
-      type: object
-      required:
-        - email
-        - password
-      example:
-        email: api@mavi-rota.example
-        password: example-password
-      properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-        companyId:
-          type:
-            - string
-            - "null"
-    AuthRefreshRequest:
-      type: object
-      properties:
-        refreshToken:
-          type: string
-        companyId:
-          type:
-            - string
-            - "null"
-    AuthLogoutRequest:
-      type: object
-      properties:
-        refreshToken:
-          type: string
-    AuthProfileUpdateRequest:
-      type: object
-      minProperties: 1
-      properties:
-        fullName:
-          type: string
-        phone:
-          type:
-            - string
-            - "null"
-        accessPolicy:
-          $ref: "#/components/schemas/AccessPolicy"
-    AuthChangePasswordRequest:
-      type: object
-      required:
-        - currentPassword
-        - newPassword
-      properties:
-        currentPassword:
-          type: string
-          format: password
-        newPassword:
-          type: string
-          format: password
-          minLength: 10
     OffsetPagination:
       type: object
       required:
@@ -3241,13 +3009,18 @@ components:
       type: object
       required:
         - name
+        - label
         - type
         - required
         - purpose
         - sensitive
+        - repeatable
       properties:
         name:
           type: string
+        label:
+          type: string
+          description: Form alanında gösterilecek kullanıcı dostu etiket.
         type:
           type: string
           enum:
@@ -3264,8 +3037,18 @@ components:
             - query
         sensitive:
           type: boolean
+        repeatable:
+          type: boolean
+          description: true ise credential değeri aynı alan altında string dizi olarak gönderilir.
         format:
           type: string
+          description: Alanın biçim ipucu; iban değeri ISO 13616 MOD-97 doğrulamalı Türk IBAN'ını belirtir.
+        minItems:
+          type: integer
+          minimum: 0
+        maxItems:
+          type: integer
+          minimum: 1
         example: {}
       additionalProperties: false
     ProviderVariables:
