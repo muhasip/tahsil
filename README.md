@@ -8,9 +8,10 @@ hareketi API'leri için public Mintlify dokümantasyon reposu.
 - API: https://api.tahsil.dev
 - Sözleşme: `openapi/openapi.yaml` (54 banka odaklı müşteri operasyonu)
 
-İç platform yönetim sözleşmesi, kapalı ürün yüzeyleri, sunucudan sunucuya özel
-entegrasyon sözleşmeleri, provider servis ayrıntıları, credential değerleri ve
-server kaynak kodu bu repoya dahil edilmez.
+Bu repo yalnız yayınlanan müşteri sözleşmesini ve müşteri rehberlerini içerir.
+Platform yönetimi, sunucudan sunucuya özel entegrasyonlar, provider servis
+ayrıntıları, credential değerleri ve server kaynak kodu bu repoya dahil
+edilmez.
 
 Salt okunur müşteri operasyonları ile veri değiştirmeyen
 `POST /banks/dashboard/query`, Mintlify playground'da doğrudan production
@@ -47,7 +48,6 @@ npm run ci
 ```
 
 Her sözleşme değişikliği aynı pull request veya yayın grubunda
-`degisiklikler.mdx` müşteri changelog'una da yazılır. `check:content`, sözleşme
-sayısını, kapalı ürün path/navigation sınırını, banka hareketi mutasyonlarının
-bulunmadığını ve MDX içindeki bütün `json` örneklerinin parse edildiğini
-doğrular.
+`degisiklikler.mdx` müşteri changelog'una da yazılır. `check:content`, public
+sözleşme sınırını, banka hareketi mutasyonlarının bulunmadığını ve MDX içindeki
+bütün `json` örneklerinin parse edildiğini doğrular.
