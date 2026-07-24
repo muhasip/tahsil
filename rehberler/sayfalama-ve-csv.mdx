@@ -1,14 +1,160 @@
 ---
 title: Sayfalama ve CSV
-description: Offset, cursor ve güvenli export davranışları.
+description: Hareket listelerinde offset veya cursor kullanın; aynı filtre ve sıralamayla güvenli CSV alın.
 ---
 
-Offset sayfalama mevcut ekran uyumluluğu için korunur. Sürekli yeni hareket yazılan büyük veri kümelerinde stable cursor kullanın:
+`GET /banks/transactions` iki sayfalama modeli sunar. Liste ekranlarında
+offset, sürekli yeni hareket eklenen büyük veri kümelerinde cursor kullanın.
+Parametre adları `pageSize`, `sortBy` ve `direction` şeklindedir.
 
-```text
-GET /banks/transactions?pagination=cursor&limit=100&sortField=transactionDate&sortDirection=desc
+## Offset sayfalama
+
+Offset modunda `pageSize` en fazla 250'dir. Varsayılan değer 25'tir.
+
+```bash
+curl --get https://api.tahsil.dev/banks/transactions \
+  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-company-id: 66b0f09a8f10000000000001" \
+  --data-urlencode "pagination=offset" \
+  --data-urlencode "page=2" \
+  --data-urlencode "pageSize=50" \
+  --data-urlencode "sortBy=transactionDate" \
+  --data-urlencode "direction=desc"
 ```
 
-Sonraki istekte response içindeki cursor değerini gönderin. Cursor, sıralama alanı ile `_id` birleşimini korur.
+```json
+{
+  "status": true,
+  "result": [],
+  "paginate": {
+    "total": 100,
+    "size": 50,
+    "page": 2,
+    "totalPage": 2
+  }
+}
+```
 
-CSV export aynı filtre allowlist'ini kullanır, tenant sınırını korur ve spreadsheet formül enjeksiyonuna karşı hücreleri güvenli biçimde üretir.
+## Cursor sayfalama
+
+Cursor modunda `pageSize` en fazla 100'dür; sınır aşılırsa değer sessizce
+kırpılmaz, `400 TRANSACTION_CURSOR_PAGE_SIZE_INVALID` döner. İlk istekte
+`cursor` göndermeyin:
+
+```javascript
+const query = new URLSearchParams({
+  pagination: 'cursor',
+  bankCode: 'akbank',
+  currency: 'TRY',
+  sortBy: 'transactionDate',
+  direction: 'desc',
+  pageSize: '100',
+});
+
+const firstResponse = await fetch(
+  `https://api.tahsil.dev/banks/transactions?${query}`,
+  {
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      'x-company-id': '66b0f09a8f10000000000001',
+    },
+  },
+);
+const firstPage = await firstResponse.json();
+
+if (!firstResponse.ok || firstPage.status !== true) {
+  throw new Error(firstPage.code ?? `HTTP_${firstResponse.status}`);
+}
+
+if (firstPage.pageInfo.hasNextPage) {
+  query.set('cursor', firstPage.pageInfo.nextCursor);
+  const nextResponse = await fetch(
+    `https://api.tahsil.dev/banks/transactions?${query}`,
+    {
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        'x-company-id': '66b0f09a8f10000000000001',
+      },
+    },
+  );
+  const nextPage = await nextResponse.json();
+  console.log(nextPage.result);
+}
+```
+
+```json
+{
+  "status": true,
+  "result": [
+    {
+      "id": "66b0f09a8f10000000000501",
+      "providerStamp": "txn-akbank-202607150001",
+      "transactionDate": "2026-07-15T10:24:18.000Z",
+      "bankCode": "akbank",
+      "currency": "TRY",
+      "incoming": true,
+      "amount": 42750.5
+    }
+  ],
+  "pageInfo": {
+    "pageSize": 100,
+    "hasNextPage": true,
+    "nextCursor": "eyJ2IjoxLCJzb3J0QnkiOiJ0cmFuc2FjdGlvbkRhdGUiLCJkaXJlY3Rpb24iOiJkZXNjIiwidmFsdWUiOiIyMDI2LTA3LTE1VDEwOjI0OjE4LjAwMFoiLCJpZCI6IjY2YjBmMDlhOGYxMDAwMDAwMDAwMDUwMSJ9",
+    "sortBy": "transactionDate",
+    "direction": "desc"
+  }
+}
+```
+
+Cursor, seçilen sıralama alanı ile hareket kimliğini birlikte taşır. Sonraki
+sayfada `sortBy` veya `direction` değerini değiştirmeyin. Cursor'ı çözümlemeye
+veya kendiniz üretmeye çalışmayın.
+
+## CSV dışa aktarımı
+
+`GET /banks/transactions/export`, liste endpointiyle aynı seçim filtrelerini
+ve `sortBy`/`direction` sıralamasını kullanır. Sayfalama parametreleri export
+kapsamını belirlemez.
+
+```php
+<?php
+$query = http_build_query([
+    'accountId' => '66b0f09a8f10000000000101',
+    'bankCode' => 'akbank',
+    'currency' => 'TRY',
+    'incoming' => 'true',
+    'from' => '2026-07-01T00:00:00.000Z',
+    'to' => '2026-07-15T23:59:59.999Z',
+    'dateField' => 'transactionDate',
+    'sortBy' => 'transactionDate',
+    'direction' => 'desc',
+]);
+
+$curl = curl_init(
+    "https://api.tahsil.dev/banks/transactions/export?$query"
+);
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+        'authorization: Bearer ' . getenv('TAHSIL_ACCESS_TOKEN'),
+        'x-company-id: 66b0f09a8f10000000000001',
+    ],
+]);
+
+$csv = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+$contentType = curl_getinfo($curl, CURLINFO_CONTENT_TYPE);
+curl_close($curl);
+
+if ($status !== 200 || !str_starts_with($contentType, 'text/csv')) {
+    $error = json_decode($csv, true, 512, JSON_THROW_ON_ERROR);
+    throw new RuntimeException($error['code'] ?? "HTTP_$status");
+}
+
+file_put_contents('/tmp/mavi-rota-hareketleri.csv', $csv);
+```
+
+CSV UTF-8 BOM ile döner. `=`, `+`, `-` veya `@` ile başlayan hücreler
+spreadsheet formül enjeksiyonuna karşı metin olarak güvenli hale getirilir.
+Satır sınırı aşılırsa `413 EXPORT_ROW_LIMIT_EXCEEDED` ve `meta.maxRows`
+döndürülür; filtreyi veya tarih aralığını daraltıp yeniden deneyin.

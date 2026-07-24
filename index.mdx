@@ -1,59 +1,83 @@
 ---
-title: "Tahsil API"
-description: "Banka verisini ve sanal POS ödeme orkestrasyonunu tek, güvenli platformda yönetin."
+title: "Tahsil Banka API"
+description: "Banka bağlantılarını, hareket senkronizasyonunu ve finansal mutabakat akışlarını tek sözleşmeyle yönetin."
 ---
 
-## Finansal operasyonlar için iki bağımsız ürün alanı
-
-Tahsil, gerçekleşmiş banka hareketlerini okumak ile kartlı ödeme başlatmayı aynı
-işlem gibi ele almaz. Banka Verisi hesapları ve hareketleri toplar; Ödeme
-Orkestrasyonu ise ödeme tamamlanana kadar POS seçimi, 3DS, durum, iptal ve iade
-sürecini yönetir.
+Tahsil Banka API; bir firmanın banka bağlantılarını kurar, hesap hareketlerini
+tek biçimde toplar ve hareketleri harici kayıtlarla eşleştirmenizi sağlar.
+İstemciler yalnız `https://api.tahsil.dev` adresindeki müşteri API'sini çağırır.
 
 <CardGroup cols={2}>
-  <Card title="Banka Verisi" icon="building-columns" href="/rehberler/hesaplar-ve-senkronizasyon">
-    Banka hesaplarını bağlayın, hareketleri senkronize edin, kurallarla eşleştirin
-    ve raporlayın.
+  <Card title="Banka bağlantısını kurun" icon="building-columns" href="/rehberler/hesaplar-ve-senkronizasyon">
+    Bağlantıyı oluşturun, credential'ı güvenle kaydedin, setup ve ilk
+    senkronizasyonu tamamlayın.
   </Card>
-  <Card title="Ödeme Orkestrasyonu" icon="credit-card" href="/rehberler/sanal-pos-ve-odemeler">
-    Birden fazla sanal POS'u, kart oranlarını, taksitleri, routing kararlarını ve
-    ödeme yaşam döngüsünü yönetin.
+  <Card title="Hareketleri okuyun" icon="money-bill-transfer" href="/rehberler/hareketler">
+    Değiştirilemez banka hareketlerini filtreleyin, sayfalayın ve detayını
+    inceleyin.
+  </Card>
+  <Card title="Mutabakatı otomatikleştirin" icon="wand-magic-sparkles" href="/rehberler/otomasyon-kurallari">
+    Önizleme, backfill ve manuel atamalarla hareketleri kendi kayıtlarınıza
+    bağlayın.
+  </Card>
+  <Card title="Operasyonu izleyin" icon="chart-line" href="/rehberler/dashboard">
+    Dashboard, kullanım, bağlantı sağlığı ve güvenli connector loglarıyla
+    akışın durumunu takip edin.
   </Card>
 </CardGroup>
 
-## Nereden başlamalısınız?
+## Önerilen entegrasyon sırası
 
-<CardGroup cols={2}>
-  <Card title="5 dakikada başlayın" icon="rocket" href="/baslangic/hizli-baslangic">
-    Kullanıcı oturumu açın, profilinizi okuyun ve aktif firmanızı seçin.
-  </Card>
-  <Card title="API referansını açın" icon="brackets-curly" href="/api-reference">
-    Tahsil kullanıcı API'sinin request şemalarını ve response örneklerini inceleyin.
-  </Card>
-  <Card title="Firma sınırlarını anlayın" icon="building-shield" href="/baslangic/firma-kapsami">
-    `x-company-id` ve `x-company-ids` header kurallarını doğru uygulayın.
-  </Card>
-  <Card title="İlk POS'unuzu hazırlayın" icon="money-check-dollar" href="/rehberler/odemeler/sanal-pos-kurulumu">
-    Sağlayıcı seçimi, credential yazma, oran planı ve aktivasyon sırasını izleyin.
-  </Card>
-</CardGroup>
+1. Bearer oturumu açın ve `/auth/me` ile Mavi Rota Teknoloji A.Ş. üyeliğini
+   doğrulayın.
+2. `x-company-id: 66b0f09a8f10000000000001` ile Akbank bağlantısını oluşturun.
+3. Credential, setup ve sync adımlarını tamamlayın.
+4. `GET /banks/transactions` ile `txn-akbank-202607150001` hareketini okuyun.
+5. Hareketi manuel atama veya önizlenmiş bir kuralla `invoice/INV-2026-1042`
+   kaydına bağlayın.
+6. Schedule, dashboard, usage ve connector loglarını izleyin.
 
-## Tek müşteri API'si, ayrılmış güven sınırları
+<Note>
+  Banka hareketleri provider senkronizasyonuyla oluşur ve finansal kayıt olarak
+  değiştirilemez. Public API'de hareket oluşturma, güncelleme veya silme yoktur.
+</Note>
 
-Web ve mobil istemciler yalnız `https://api.tahsil.dev` adresini çağırır. Banka
-credential'ları API cevaplarına taşınmaz. Kartın tamamı ve CVC ise Core API'ye
-hiç gönderilmez; yalnız kısa ömürlü ödeme oturumunda Tahsil'in kart işleme
-katmanına iletilir.
+## Cevap sözleşmesi
 
-## Production API'yi güvenle deneyin
+Başarılı JSON cevapları `status: true` ve `result` alanlarını taşır. Offset
+listelerinde `paginate`, cursor listelerinde `pageInfo` bulunur.
 
-API referansındaki salt okunur operasyonlarda **Test Request** ile doğrudan
-`https://api.tahsil.dev` adresine istek gönderebilirsiniz. İstekler üçüncü taraf
-proxy üzerinden geçirilmez.
+```json
+{
+  "status": true,
+  "result": [
+    {
+      "id": "66b0f09a8f10000000000501",
+      "providerStamp": "txn-akbank-202607150001",
+      "bankCode": "akbank",
+      "currency": "TRY",
+      "incoming": true,
+      "amount": 42750.5
+    }
+  ],
+  "paginate": {
+    "total": 1,
+    "size": 25,
+    "page": 1,
+    "totalPage": 1
+  }
+}
+```
 
-<Warning>
-  Yalnız kısa ömürlü bir test access token'ı kullanın. Parola, refresh token,
-  banka veya POS credential'ı girmeyin. Veri değiştiren operasyonlar portalda
-  canlı çalıştırmaya kapalıdır; bu sayfalarda yalnız kopyalanabilir request
-  örnekleri gösterilir.
-</Warning>
+Kodlanmış domain ve güvenlik hataları `status: false`, kararlı `code`,
+kullanıcıya gösterilebilir `message` ve gerekirse `meta` döndürür. Entegrasyon
+kararlarını mesaj metnine değil HTTP status ile, bulunduğunda `code` değerine
+bağlayın.
+
+## API referansını güvenle kullanın
+
+Salt okunur operasyonları API referansındaki **Test Request** alanından
+doğrudan production API'ye gönderebilirsiniz. Mintlify proxy'si kullanılmaz.
+Yalnız kısa ömürlü bir test access token'ı girin; parola, refresh token veya
+banka credential'ı paylaşmayın. Yazma operasyonları portalda kopyalanabilir
+örnek olarak kalır.

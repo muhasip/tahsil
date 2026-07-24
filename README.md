@@ -1,15 +1,21 @@
-# Tahsil Developer Documentation
+# Tahsil Banka API Documentation
 
-Tahsil web ve mobil uygulamalarının kullandığı normal kullanıcı API'si için public Mintlify dokümantasyon reposu.
+Tahsil web ve mobil uygulamalarının kullandığı banka bağlantısı ve banka
+hareketi API'leri için public Mintlify dokümantasyon reposu.
 
 - Kanonik yayın: https://tahsil.dev
 - Mintlify yayın adresi: https://tahsil.mintlify.site
 - API: https://api.tahsil.dev
-- Sözleşme: `openapi/openapi.yaml` (81 müşteri operasyonu)
+- Sözleşme: `openapi/openapi.yaml` (54 banka odaklı müşteri operasyonu)
 
-İç platform yönetim sözleşmesi, sunucudan sunucuya özel entegrasyon sözleşmeleri, provider ayrıntıları, credential değerleri ve server kaynak kodu bu repoya dahil edilmez.
+İç platform yönetim sözleşmesi, kapalı ürün yüzeyleri, sunucudan sunucuya özel
+entegrasyon sözleşmeleri, provider servis ayrıntıları, credential değerleri ve
+server kaynak kodu bu repoya dahil edilmez.
 
-Salt okunur müşteri operasyonları ile `POST /banks/dashboard/query` Mintlify playground'da doğrudan production API'ye gönderilebilir. Login ve tüm veri değiştiren çağrılar yalnız kopyalanabilir örnek olarak kalır; Mintlify proxy'si kullanılmaz.
+Salt okunur müşteri operasyonları ile veri değiştirmeyen
+`POST /banks/dashboard/query`, Mintlify playground'da doğrudan production
+API'ye gönderilebilir. Login ve tüm veri değiştiren çağrılar yalnız
+kopyalanabilir örnek olarak kalır; Mintlify proxy'si kullanılmaz.
 
 ## Yerel çalışma
 
@@ -40,4 +46,8 @@ npm run sync:openapi:local
 npm run ci
 ```
 
-Her sözleşme değişikliği aynı pull request veya yayın grubunda `degisiklikler.mdx` müşteri changelog'una da yazılır.
+Her sözleşme değişikliği aynı pull request veya yayın grubunda
+`degisiklikler.mdx` müşteri changelog'una da yazılır. `check:content`, sözleşme
+sayısını, kapalı ürün path/navigation sınırını, banka hareketi mutasyonlarının
+bulunmadığını ve MDX içindeki bütün `json` örneklerinin parse edildiğini
+doğrular.

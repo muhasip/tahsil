@@ -11,6 +11,11 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 
 ## Content boundaries
 
+- This release is bank-first. Keep the public portal and navigation focused on
+  bank connections, synchronization, immutable transactions, schedules,
+  assignments, rules, dashboard, usage, and connector logs.
+- Do not publish payment paths, payment navigation, or transaction
+  create/update/delete operations.
 - Do not add platform administration endpoints, bootstrap operations, or internal product/billing CRUD.
 - Do not add server-to-server integration credentials or special integration contracts.
 - Do not mention or expose the provider service, bank credential values, tokens, cookies, request bodies with real customer data, or internal infrastructure.
@@ -26,7 +31,10 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 
 ## Verification
 
-Run `npm run ci` before committing. The content guard must report exactly 81 customer operations and reject private platform or special integration shapes.
+Do not run tests after each documentation edit. Run `npm run ci` once in the
+final pre-push verification. The content guard must report exactly 54 customer
+operations and reject payment, transaction mutation, private platform, or
+special integration shapes.
 
 ## Server contract synchronization
 

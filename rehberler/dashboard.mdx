@@ -1,19 +1,64 @@
 ---
 title: Dashboard sorguları
-description: Allowlist tabanlı finansal analiz DSL'i.
+description: Allowlist tabanlı finansal analiz DSL'iyle banka hareketlerini özetleyin.
 ---
 
-`POST /banks/dashboard/query` veri değiştirmeyen bir sorgudur. Serbest Mongo pipeline kabul etmez; yalnız katalogda tanımlı alan, grup ve metrikler çalışır.
+`POST /banks/dashboard/query` veri değiştirmeyen bir analiz sorgusudur. Serbest
+veritabanı sorgusu kabul etmez; yalnız katalogdaki filtre, grup, metrik ve
+sıralama alanlarını çalıştırır. Desteklenen yüzeyi önce
+`GET /banks/dashboard/catalog` ile okuyun.
+
+Mavi Rota'nın son 30 gündeki gelen Akbank hareketlerini para birimine göre
+özetlemek için:
+
+```bash
+curl --request POST \
+  --url https://api.tahsil.dev/banks/dashboard/query \
+  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-company-id: 66b0f09a8f10000000000001" \
+  --header "content-type: application/json" \
+  --data '{"range":{"preset":"last_30d","timezone":"Europe/Istanbul"},"filters":{"bankCode":["akbank"],"currency":["TRY"],"incoming":true,"accountId":["66b0f09a8f10000000000101"]},"groupBy":["bankCode","currency"],"metrics":["count","sum(amount)"],"sort":[{"field":"sumAmount","direction":"desc"}],"limit":20}'
+```
 
 ```json
 {
-  "range": { "preset": "last_30d", "timezone": "Europe/Istanbul" },
-  "filters": { "currency": ["TRY"], "incoming": true },
-  "groupBy": ["bankCode", "currency"],
-  "metrics": ["count", "sum(amount)"],
-  "sort": [{ "field": "sum(amount)", "direction": "desc" }],
-  "limit": 20
+  "status": true,
+  "result": {
+    "rows": [
+      {
+        "bankCode": "akbank",
+        "currency": "TRY",
+        "count": 148,
+        "sumAmount": 1284200.75
+      }
+    ],
+    "totals": {
+      "count": 148,
+      "sumAmount": 1284200.75
+    },
+    "meta": {
+      "queryHash": "e6fa797e86f2d69553113077f67f414e7f1c39ec436316f94ff5c5f2c7ef91c0",
+      "cacheHit": false,
+      "executionMs": 14,
+      "timezone": "Europe/Istanbul",
+      "range": {
+        "from": "2026-06-15T11:00:00.000Z",
+        "to": "2026-07-15T11:00:00.000Z"
+      }
+    }
+  }
 }
 ```
 
-Özel tarih aralığı en fazla 365 gündür. Para birimleri otomatik çevrilmez; sonuçlar currency kırılımını korur. Kullanılabilir DSL'i önce `GET /banks/dashboard/catalog` ile okuyabilirsiniz.
+## Sözleşme sınırları
+
+- Preset'ler `today`, `last_7d`, `last_30d` ve `custom` değerleridir.
+- `custom` aralıkta `from` ve `to` zorunludur; aralık en fazla 365 gündür.
+- Desteklenen gruplar ve metrikler katalogdan okunmalıdır.
+- `limit` 1–500 aralığındadır.
+- Para birimleri otomatik çevrilmez; sonuçlar `currency` kırılımını korur.
+- `x-company-ids` ile çoklu firma okuması yalnız kullanıcının yetkili olduğu
+  firmalarda çalışır.
+
+Desteklenmeyen grup, metrik veya sıralama alanı `422` döndürür. Uygulamanızda
+alan listesini sabitlemek yerine katalog cevabını kullanın.

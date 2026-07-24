@@ -1,8 +1,70 @@
 ---
 title: Connector logları
-description: Redact edilmiş banka bağlantısı audit kayıtlarını inceleyin.
+description: Banka bağlantısı denemelerini firma kapsamında ve hassas veri içermeden araştırın.
 ---
 
-`GET /logs/bank-request-logs` ve detay ucu, firma kapsamı içinde connector denemelerini gösterir. Correlation ID, tetik türü, durum, süre ve güvenli hata özeti araştırma için kullanılabilir.
+`GET /logs/bank-request-logs`, setup, manuel sync ve zamanlanmış sorgu
+denemelerini en yeniden eskiye listeler. Loglar correlation kimliği, tetik
+türü, durum, süre ve güvenli hata özetini taşır; credential, cookie ve ham banka
+cevabını içermez.
 
-Credential, token, cookie ve ham banka payload'ları dışarı verilmez. Audit kayıtları retention politikasına göre süreli saklanır.
+Mavi Rota'nın Akbank bağlantısındaki başarısız manuel sync denemelerini bulmak
+için:
+
+```bash
+curl --get https://api.tahsil.dev/logs/bank-request-logs \
+  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-company-id: 66b0f09a8f10000000000001" \
+  --data-urlencode "accountId=66b0f09a8f10000000000101" \
+  --data-urlencode "bankCode=akbank" \
+  --data-urlencode "triggerType=manual" \
+  --data-urlencode "isSuccess=false" \
+  --data-urlencode "startDate=2026-07-01T00:00:00.000Z" \
+  --data-urlencode "endDate=2026-07-15T23:59:59.999Z" \
+  --data-urlencode "page=1" \
+  --data-urlencode "pageSize=25"
+```
+
+```json
+{
+  "status": true,
+  "result": [
+    {
+      "id": "66b0f09a8f10000000000601",
+      "accountId": "66b0f09a8f10000000000101",
+      "bankCode": "akbank",
+      "triggerType": "manual",
+      "correlationId": "corr-mavi-rota-20260715-001",
+      "isSuccess": false,
+      "response": {
+        "statusCode": 503,
+        "durationMs": 12014
+      },
+      "error": {
+        "code": "BANK_PROVIDER_TEMPORARILY_UNAVAILABLE",
+        "message": "Provider request failed",
+        "meta": {
+          "attempt": 1,
+          "retryable": true
+        }
+      },
+      "createdAt": "2026-07-15T10:20:00.000Z"
+    }
+  ],
+  "paginate": {
+    "total": 1,
+    "size": 25,
+    "page": 1,
+    "totalPage": 1
+  }
+}
+```
+
+`requestId` veya `correlationId` ile tek bir çağrı zincirini daraltın; ardından
+`GET /logs/bank-request-logs/{id}` ile detayı okuyun. `scheduleId`,
+`provider`, `statusCode` ve tarih aralığı da desteklenen filtrelerdir.
+
+<Warning>
+  Log kaydı bir credential hatası gösterse bile credential değerini destek
+  talebine, ekran görüntüsüne veya uygulama logunuza eklemeyin.
+</Warning>

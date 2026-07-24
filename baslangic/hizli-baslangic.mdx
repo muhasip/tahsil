@@ -18,7 +18,7 @@ Kullanıcı API'si Bearer access token ile çalışır. Web istemcilerinde refre
 curl --request POST \
   --url https://api.tahsil.dev/auth/login \
   --header 'content-type: application/json' \
-  --data '{"email":"developer@example.com","password":"example-password"}'
+  --data '{"email":"api@mavirota.example","password":"example-password"}'
 ```
 
 Başarılı cevap içindeki kısa ömürlü `accessToken` değerini yalnız uygulama belleğinde tutun.
@@ -37,7 +37,7 @@ const payload = await response.json();
 console.log(payload.result.user, payload.result.memberships);
 ```
 
-## 3. Firma kapsamındaki hesapları listeleyin
+## 3. Mavi Rota firmasındaki hesapları listeleyin
 
 ```php
 <?php
@@ -46,7 +46,7 @@ curl_setopt_array($curl, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
         'authorization: Bearer ' . getenv('TAHSIL_ACCESS_TOKEN'),
-        'x-company-id: ' . getenv('TAHSIL_COMPANY_ID'),
+        'x-company-id: 66b0f09a8f10000000000001',
     ],
 ]);
 
@@ -64,3 +64,7 @@ $payload = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
 <Tip>
   Kullanıcının erişebildiği firmalar `/auth/me` cevabındaki membership listesinde bulunur. Bir yazma işlemi göndermeden önce aktif firma kimliğini `x-company-id` ile belirtin.
 </Tip>
+
+Sonraki adımda Mavi Rota'nın Akbank bağlantısını kurmak için
+[Hesaplar ve senkronizasyon](/rehberler/hesaplar-ve-senkronizasyon) rehberini
+izleyin.

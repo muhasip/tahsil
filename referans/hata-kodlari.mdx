@@ -3,19 +3,42 @@ title: Hata kodları
 description: HTTP durumları ve kararlı makine hata kodları.
 ---
 
-Başarısız cevaplar `status: false` ve mümkün olduğunda kararlı bir `error.code` içerir. İnsan mesajı değişebilir; entegrasyon mantığını HTTP status ve code üzerine kurun.
+Kodlanmış domain ve güvenlik hataları `status: false`, kararlı bir `code`,
+açıklayıcı `message` ve gerektiğinde `meta` içerir. Alan doğrulama hatalarının
+eski wire formatında `result[]` bulunabilir; 404 gibi bazı genel cevaplarda
+yalnız `status: false` dönebilir. Entegrasyon mantığını önce HTTP status,
+bulunduğunda `code` üzerine kurun.
+
+```json
+{
+  "status": false,
+  "code": "TRANSACTION_CURSOR_PAGE_SIZE_INVALID",
+  "message": "Cursor sayfalamasında pageSize en fazla 100 olabilir.",
+  "meta": {
+    "maxPageSize": 100
+  }
+}
+```
 
 | HTTP | Anlam |
 | --- | --- |
 | `400` | Eksik tenant header veya geçersiz istek |
-| `401` | Bearer/API credential geçersiz veya eksik |
+| `401` | Bearer oturumu geçersiz veya eksik |
 | `402` | Paket ya da kullanım limiti reddi |
 | `403` | Rol, firma, IP veya zaman politikası reddi |
 | `404` | Firma kapsamında kayıt bulunamadı |
+| `405` | Provider kaynaklı banka hareketine yazma denendi |
 | `409` | Duplicate bağlantı veya optimistic version çakışması |
 | `413` | CSV satır sınırı aşıldı |
 | `422` | Doğrulanan DSL veya domain kuralı reddedildi |
 | `429` | Global ya da firma rate limit'i |
 | `502/503` | Dış bağlantı veya bağımlılık geçici olarak hazır değil |
 
-Erişim politikalarında `ACCESS_IP_DENIED` ve `ACCESS_TIME_DENIED` kodları dönebilir. Geçici hatalarda exponential backoff ve jitter kullanın; create/sync tekrarlarında idempotency davranışını koruyun.
+Hareket sorgularında `TRANSACTION_AMOUNT_RANGE_INVALID`,
+`TRANSACTION_DATE_RANGE_INVALID` ve
+`TRANSACTION_CURSOR_PAGE_SIZE_INVALID`; hareket yazma denemesinde
+`TRANSACTION_WRITE_NOT_ALLOWED` dönebilir. Erişim politikalarında
+`ACCESS_IP_DENIED` ve `ACCESS_TIME_DENIED` kodları kullanılabilir.
+
+Geçici `502/503` hatalarında exponential backoff ve jitter uygulayın.
+Senkronizasyon tekrarlarında idempotency davranışını koruyun.

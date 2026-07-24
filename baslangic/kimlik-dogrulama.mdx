@@ -12,7 +12,7 @@ Tahsil kullanıcı API'si Bearer oturumuyla çalışır. Login ve refresh uçlar
 curl --request POST \
   --url https://api.tahsil.dev/auth/login \
   --header 'content-type: application/json' \
-  --data '{"email":"developer@example.com","password":"example-password"}'
+  --data '{"email":"api@mavirota.example","password":"example-password"}'
 ```
 
 Başarılı cevap kısa ömürlü `accessToken`, refresh bilgisi, aktif firma ve membership listesini döndürür. Access token çağrılarda kullanılır:

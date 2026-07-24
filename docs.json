@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "almond",
   "name": "Tahsil Developers",
-  "description": "Tahsil kullanıcı API dokümantasyonu",
+  "description": "Tahsil banka bağlantısı ve hareket API dokümantasyonu",
   "colors": {
     "primary": "#141414",
     "light": "#FAFAFA",
@@ -67,40 +67,25 @@
                 ]
               },
               {
-                "group": "Hesap ve Organizasyon",
+                "group": "Firma ve erişim",
                 "pages": [
                   "rehberler/firma-ve-ekip",
-                  "rehberler/abonelik-ve-limitler",
                   "rehberler/erisim-politikalari"
                 ]
               },
               {
-                "group": "Banka Verisi",
+                "group": "Banka bağlantıları",
                 "pages": [
                   "rehberler/hesaplar-ve-senkronizasyon",
-                  "rehberler/hareketler",
-                  "rehberler/dashboard"
+                  "rehberler/connector-loglari"
                 ]
               },
               {
-                "group": "Ödeme Orkestrasyonu",
+                "group": "Banka hareketleri",
                 "pages": [
-                  "rehberler/sanal-pos-ve-odemeler",
-                  "rehberler/odemeler/mimari-ve-guvenlik",
-                  "rehberler/odemeler/saglayicilar-ve-yetenekler",
-                  "rehberler/odemeler/sanal-pos-kurulumu",
-                  "rehberler/odemeler/kart-bin-ve-taksit",
-                  "rehberler/odemeler/oran-planlari",
-                  "rehberler/odemeler/odeme-oturumu",
-                  "rehberler/odemeler/uc-d-guvenli-odeme",
-                  "rehberler/odemeler/durumlar-ve-idempotency",
-                  "rehberler/odemeler/routing-ve-failover",
-                  "rehberler/odemeler/iptal-ve-iade",
-                  "rehberler/odemeler/webhooklar",
-                  "rehberler/odemeler/belirsiz-islemler",
-                  "rehberler/odemeler/sandbox-ve-test",
-                  "rehberler/odemeler/hatalar-ve-retry",
-                  "rehberler/odemeler/limitler-ve-operasyon"
+                  "rehberler/hareketler",
+                  "rehberler/sayfalama-ve-csv",
+                  "rehberler/dashboard"
                 ]
               },
               {
@@ -113,14 +98,13 @@
               {
                 "group": "Operasyon",
                 "pages": [
-                  "rehberler/connector-loglari",
-                  "rehberler/sayfalama-ve-csv"
+                  "rehberler/abonelik-ve-limitler",
+                  "referans/hata-kodlari"
                 ]
               },
               {
                 "group": "Kaynaklar",
                 "pages": [
-                  "referans/hata-kodlari",
                   "referans/surumleme",
                   "degisiklikler"
                 ]

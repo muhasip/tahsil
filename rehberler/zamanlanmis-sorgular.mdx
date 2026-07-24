@@ -1,13 +1,77 @@
 ---
 title: Zamanlanmış sorgular
-description: Polling schedule oluşturma, duraklatma ve sağlık takibi.
+description: Banka bağlantısı için periyodik veya çalışma pencereli senkronizasyon planlayın.
 ---
 
-Schedule tanımı `accountId` üzerinden hedef banka bağlantısını bulur; `bankCode` istemciden alınmaz. Interval veya IANA timezone tabanlı çalışma pencereleri kullanılabilir.
+Her banka bağlantısı en fazla bir schedule taşır. Schedule, hedefi
+`accountId` ile bulur; `bankCode` sunucu tarafından bağlantıdan alınır. Yazma
+işlemleri `admin` veya `operator` rolü ve `x-company-id` ister.
 
-- Liste: `GET /banks/account-query-schedules`
-- Oluşturma: `POST /banks/account-query-schedules`
-- Güncelleme: `PUT /banks/account-query-schedules/{id}`
-- Duraklatma/devam: `PATCH .../pause` ve `PATCH .../resume`
+## Periyodik schedule oluşturun
 
-Write işlemleri Bearer `admin` veya `operator` rolü ve `x-company-id` ister. Worker; lease, heartbeat, retry ve aynı firma+banka için eşzamanlı çalışma sınırı uygular.
+Mavi Rota'nın Akbank bağlantısını 30 dakikada bir, en fazla 45 saniyelik
+jitter ile çalıştırmak için:
+
+```bash
+curl --request POST \
+  --url https://api.tahsil.dev/banks/account-query-schedules \
+  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-company-id: 66b0f09a8f10000000000001" \
+  --header "content-type: application/json" \
+  --data '{"accountId":"66b0f09a8f10000000000101","mode":"interval","timezone":"Europe/Istanbul","intervalMinutes":30,"jitterSeconds":45,"status":true}'
+```
+
+```json
+{
+  "status": true,
+  "result": {
+    "id": "66b0f09a8f10000000000301",
+    "accountId": "66b0f09a8f10000000000101",
+    "bankCode": "akbank",
+    "mode": "interval",
+    "timezone": "Europe/Istanbul",
+    "intervalMinutes": 30,
+    "jitterSeconds": 45,
+    "status": true,
+    "nextRunAt": "2026-07-15T11:00:32.000Z"
+  }
+}
+```
+
+`intervalMinutes` 1–1440, `jitterSeconds` 0–300 aralığındadır.
+
+## Çalışma penceresi tanımlayın
+
+`windowed` modunda günler `0` pazar, `1` pazartesi olacak şekilde `0–6`
+aralığındadır. Her pencere kendi sorgu aralığını taşır.
+
+```json
+{
+  "mode": "windowed",
+  "timezone": "Europe/Istanbul",
+  "windowRules": [
+    {
+      "days": [1, 2, 3, 4, 5],
+      "startTime": "08:00",
+      "endTime": "20:00",
+      "intervalMinutes": 15
+    }
+  ],
+  "jitterSeconds": 30
+}
+```
+
+## Schedule yaşam döngüsü
+
+- `GET /banks/account-query-schedules` ile bütün schedule'ları okuyun.
+- `GET /banks/account-query-schedules/{id}` ile son çalışma sonucunu inceleyin.
+- `PUT /banks/account-query-schedules/{id}` ile çalışma kuralını değiştirin.
+- `PATCH /banks/account-query-schedules/{id}/pause` ile duraklatın.
+- `PATCH /banks/account-query-schedules/{id}/resume` ile yeni `nextRunAt`
+  hesaplayarak devam ettirin.
+- `DELETE /banks/account-query-schedules/{id}` ile schedule'ı kaldırın.
+
+Bir banka bağlantısı pasife alındığında aktif schedule otomatik durur.
+Bağlantı yeniden etkinleştirilince yalnız bu nedenle durmuş schedule yeniden
+planlanır. `lastResult.inserted` ve `lastResult.duplicates` değerlerini bağlantı
+sağlığıyla birlikte izleyin.
