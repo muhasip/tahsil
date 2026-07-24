@@ -5,6 +5,7 @@ import { countPlaygroundModes, isInteractiveOperation } from './lib/playground-p
 
 const forbidden = [
   /prov\.tahsil\.dev/i,
+  /\/payments(?:\/|:|["'`\s]|$)/i,
   /openapi-partner/i,
   /openapi-backoffice/i,
   /Tahsil Partner API/i,
@@ -47,16 +48,37 @@ for (const file of files) {
       throw new Error(`Yayınlanmaması gereken içerik bulundu: ${file} (${pattern})`);
     }
   }
+
+  if (/\.mdx?$/.test(file)) {
+    const jsonBlocks = content.matchAll(/```json\s*\r?\n([\s\S]*?)```/g);
+    let blockIndex = 0;
+    for (const block of jsonBlocks) {
+      blockIndex += 1;
+      try {
+        JSON.parse(block[1]);
+      } catch (error) {
+        throw new Error(`Geçersiz JSON örneği: ${file} (blok ${blockIndex}: ${error.message})`);
+      }
+    }
+  }
 }
 
 const openapiPath = new URL('../openapi/openapi.yaml', import.meta.url);
 const document = YAML.parse(await readFile(openapiPath, 'utf8'));
+const docsConfig = JSON.parse(await readFile(new URL('../docs.json', import.meta.url), 'utf8'));
+const navigationText = JSON.stringify(docsConfig.navigation ?? {});
+if (/\/payments|rehberler\/odemeler|sanal-pos|ödeme orkestrasyonu/i.test(navigationText)) {
+  throw new Error('Payment içeriği developer portal navigasyonuna sızdı');
+}
+
 let operationCount = 0;
+const operationTags = [];
 for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
     const operation = pathItem?.[method];
     if (!operation) continue;
     operationCount += 1;
+    operationTags.push(...(operation.tags ?? []));
 
     const expected = isInteractiveOperation(method, path) ? 'interactive' : 'simple';
     const actual = operation['x-mint']?.metadata?.playground;
@@ -66,8 +88,8 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   }
 }
 
-if (operationCount !== 81) {
-  throw new Error(`Müşteri API operasyon sayısı 81 olmalı, bulunan: ${operationCount}`);
+if (operationCount !== 54) {
+  throw new Error(`Müşteri API operasyon sayısı 54 olmalı, bulunan: ${operationCount}`);
 }
 if (document.servers?.[0]?.url !== 'https://api.tahsil.dev') {
   throw new Error('OpenAPI production server adresi hatalı');
@@ -78,6 +100,39 @@ if (document.paths?.['/core/companies'] || document.paths?.['/auth/bootstrap']) 
 }
 if (document.components?.securitySchemes?.apiSecretAuth) {
   throw new Error('Özel entegrasyon credential şeması müşteri sözleşmesine sızdı');
+}
+const paymentPaths = Object.keys(document.paths ?? {}).filter((path) => /^\/payments(?:\/|$)/i.test(path));
+if (paymentPaths.length) {
+  throw new Error(`Banka sözleşmesine payment path'i sızdı: ${paymentPaths.join(', ')}`);
+}
+const paymentTags = (document.tags ?? [])
+  .map((tag) => tag?.name)
+  .concat(operationTags)
+  .filter((name) => typeof name === 'string' && /payment|ödeme|sanal pos/i.test(name));
+if (paymentTags.length) {
+  throw new Error(`Banka sözleşmesine payment etiketi sızdı: ${paymentTags.join(', ')}`);
+}
+if (
+  document.paths?.['/banks/transactions']?.post ||
+  document.paths?.['/banks/transactions']?.put ||
+  document.paths?.['/banks/transactions']?.patch ||
+  document.paths?.['/banks/transactions']?.delete ||
+  document.paths?.['/banks/transactions/{id}']?.post ||
+  document.paths?.['/banks/transactions/{id}']?.put ||
+  document.paths?.['/banks/transactions/{id}']?.patch ||
+  document.paths?.['/banks/transactions/{id}']?.delete
+) {
+  throw new Error('Provider kaynaklı banka hareketi mutasyonu müşteri sözleşmesine sızdı');
+}
+const forbiddenSchemas = Object.keys(document.components?.schemas ?? {}).filter(
+  (name) =>
+    ['TransactionCreate', 'TransactionUpdate'].includes(name) ||
+    /^(Payment|VirtualPos|CardBrand)/i.test(name),
+);
+if (forbiddenSchemas.length) {
+  throw new Error(
+    `Kapalı ürün veya hareket mutasyon şeması müşteri sözleşmesine sızdı: ${forbiddenSchemas.join(', ')}`,
+  );
 }
 
 const playgroundCounts = countPlaygroundModes(document);

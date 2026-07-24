@@ -1,7 +1,30 @@
 ---
 title: Değişiklikler
-description: Tahsil kullanıcı API'si ve developer portalı yayın notları.
+description: Tahsil Banka API ve developer portalı yayın notları.
 ---
+
+## 24 Temmuz 2026
+
+- **Değişti:** Public müşteri sözleşmesi banka bağlantısı, credential durumu,
+  setup/sync, hareketler, schedule, atama, kural/run, dashboard, kullanım ve
+  connector loglarından oluşan 54 operasyonda sabitlendi.
+- **Değişti:** Banka hareketleri provider senkronizasyonuyla oluşan
+  değiştirilemez finansal kayıtlar olarak tanımlandı. Public hareket oluşturma,
+  güncelleme ve silme operasyonları kaldırıldı.
+- **Eklendi:** Hareket listesinde bütün seçim filtreleri, offset/cursor
+  sayfalama, `pageSize`, `sortBy`, `direction` ve CSV eşitliği ayrıntılı olarak
+  belgelendi.
+- **Eklendi:** Geçersiz tutar aralığı, geçersiz tarih aralığı, cursor sayfa
+  sınırı ve hareket yazma reddi için kararlı hata kodları belgelendi.
+- **Dokümantasyon:** Portal baştan sona banka akışına göre düzenlendi. Bütün
+  örnekler Mavi Rota Teknoloji A.Ş., Akbank bağlantısı ve
+  `txn-akbank-202607150001` hareketinden oluşan tek sentetik senaryoda
+  birleştirildi.
+- **Kaldırıldı:** Henüz public ürüne açılmayan kartlı tahsilat rehberleri ve
+  navigasyonu bu portaldan çıkarıldı.
+- **Güvenlik:** İç platform, özel entegrasyon, kapalı ürün ve banka hareketi
+  mutasyon yüzeylerinin tekrar yayınlanmasını engelleyen içerik kontrolleri
+  genişletildi.
 
 ## 15 Temmuz 2026
 
@@ -16,28 +39,7 @@ description: Tahsil kullanıcı API'si ve developer portalı yayın notları.
 - **Güvenlik:** Banka bağlantısı oluşturma, güncelleme ve silme işlemleri tenant
   `admin` veya `operator` rolü gerektirir. Demo ve production credential modları
   birbiri yerine kullanılamaz.
-- **Dokümantasyon:** Banka Verisi ile Ödeme Orkestrasyonu bağımsız ürün alanları
-  olarak ayrıldı. Sanal POS kurulumu, BIN/taksit, oran, 3DS, routing, durum,
-  iptal/iade, webhook, sandbox ve hata yönetimi için ayrı rehberler eklendi.
-- **Eklendi:** Birden fazla banka veya ödeme kuruluşu POS'unu, kart ailesi
-  temelli tek çekim/taksit oranlarını ve ödeme intent durumlarını yöneten Sanal
-  POS API'leri eklendi.
-- **Eklendi:** 3DS satış oturumu, canonical ödeme durumu, iptal, tam/kısmi iade
-  ve imzalı merchant webhook akışları sözleşmeye eklendi.
-- **Değişti:** Paket kullanım metrikleri `virtual_pos_count` ve
-  `successful_payment_count` ile genişletildi. Public müşteri sözleşmesi 81
-  operasyona çıktı.
-- **Güvenlik:** POS credential değerleri API cevaplarından çıkarıldı; kartın
-  tamamı ve güvenlik kodu yalnız ödeme connector'ına gönderilir. İzinli ödeme
-  origin'i ve tek kullanımlık, kısa ömürlü session zorunludur.
-- **Sınır:** İlk yayın sandbox adaptörü içindir. Tahsil fon tutmaz, sanal POS
-  sağlamaz; production banka/ödeme kuruluşu adaptörleri ayrıca aktive edilir.
-- `tahsil.dev`, Tahsil kullanıcı API dokümantasyonunun kanonik alan adı olarak yayına alındı.
-- Gerçek Tahsil marka ikonu, yeni favicon ve `Tahsil'i Dene` bağlantısı eklendi.
-- Dokümantasyon Twenty'nin minimalist Almond düzeni referans alınarak yenilendi.
-- Salt okunur 24 müşteri operasyonu için doğrudan production API playground'u açıldı; 33 veri değiştiren veya hassas operasyon yalnız güvenli request örneği göstermeye devam ediyor.
-- Public müşteri OpenAPI sözleşmesi başlangıçta 57 operasyonla yayınlandı; private platform ve özel sunucudan sunucuya sözleşmeler public portaldan ayrıldı.
-- Tahsil kullanıcı API dokümantasyonu Mintlify üzerinde başlatıldı.
-- Bearer oturumu, firma ve üyelik kapsamı, abonelik limitleri ve erişim politikaları belgelendi.
-- cURL, Node.js ve PHP hızlı başlangıç örnekleri eklendi.
-- Firma kapsamı, pagination, CSV, dashboard, otomasyon, schedule ve connector log rehberleri yayınlandı.
+- **Dokümantasyon:** Bearer oturumu, firma kapsamı, pagination, CSV, dashboard,
+  otomasyon, schedule ve connector log rehberleri yayınlandı.
+- **Platform:** `tahsil.dev`, Tahsil kullanıcı API dokümantasyonunun kanonik
+  alan adı olarak yayına alındı.

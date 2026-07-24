@@ -2,38 +2,37 @@ openapi: 3.1.0
 info:
   title: Tahsil API
   version: 1.0.0
-  description: Tahsil müşterilerinin web ve mobil uygulamalarda kullandığı tenant-scoped müşteri API sözleşmesi.
+  description: Tahsil banka bağlantıları, provider senkronizasyonu, değiştirilemez hareketler,
+    zamanlamalar ve hareket otomasyonu için tenant-scoped public API sözleşmesi.
 servers:
   - url: https://api.tahsil.dev
     description: Production
 security:
   - bearerAuth: []
 tags:
-  - name: Operations - Health
-    description: Public liveness and dependency readiness probes.
-  - name: Identity - Auth
-    description: User login, refresh and logout flows for token-based access.
-  - name: Banking - Accounts
-    description: Bank account aggregation endpoints available to customer tenants.
-  - name: Banking - Transactions
-    description: Bank transaction ingestion and retrieval endpoints.
-  - name: Banking - Automation
-    description: Tenant transaction matching rules, assignments and historical runs.
-  - name: Banking - Polling
-    description: Polling schedule definitions for bank connector queries.
-  - name: Banking - Dashboard
-    description: Flexible tenant dashboard analytics and widget query endpoints.
-  - name: Audit - Connector Logs
-    description: Customer-visible bank connector request/response audit trail.
-  - name: Payments - Orchestration
-    description: Tenant Virtual POS, rate plan and payment intent orchestration.
+  - name: Sistem - Sağlık
+    description: Servis canlılığı ve bağımlılık hazır olma kontrolleri.
+  - name: Kimlik - Oturum
+    description: Kullanıcı oturumu, token yenileme ve profil işlemleri.
+  - name: Banka - Bağlantılar
+    description: Banka bağlantısı, credential, setup, sync, health ve kullanım işlemleri.
+  - name: Banka - Hareketler
+    description: Provider senkronizasyonuyla oluşan değiştirilemez banka hareketleri ve CSV dışa aktarımı.
+  - name: Banka - Otomasyon
+    description: Hareket atamaları, kurallar, preview ve backfill çalışmaları.
+  - name: Banka - Zamanlamalar
+    description: Banka sorgularının zamanlama ve çalışma durumu yönetimi.
+  - name: Banka - Analitik
+    description: Tenant kapsamlı dashboard sorgu kataloğu ve analitik sonuçları.
+  - name: Denetim - Connector Logları
+    description: Maskelenmiş banka connector istek ve yanıt kayıtları.
 paths:
   /health:
     get:
       operationId: getHealth
       tags:
-        - Operations - Health
-      summary: Process liveness probe
+        - Sistem - Sağlık
+      summary: Servis canlılığını kontrol et
       security: []
       responses:
         "200":
@@ -47,14 +46,14 @@ paths:
     get:
       operationId: getReady
       tags:
-        - Operations - Health
-      summary: Dependency readiness probe
+        - Sistem - Sağlık
+      summary: Bağımlılıkların hazır olma durumunu kontrol et
       security: []
       responses:
         "200":
           $ref: "#/components/responses/ItemResponse"
         "503":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -64,9 +63,9 @@ paths:
     get:
       operationId: getBanksUsage
       tags:
-        - Banking - Accounts
-      summary: Return tenant subscription usage and remaining limits
-      description: Requires x-company-id. Optional bankCode adds the bank-specific transaction metric.
+        - Banka - Bağlantılar
+      summary: Banka kullanım ve kalan limitlerini getir
+      description: x-company-id zorunludur. Opsiyonel bankCode, bankaya özel hareket metriğini özete ekler.
       parameters:
         - name: x-company-id
           in: header
@@ -80,11 +79,11 @@ paths:
             type: string
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankUsageResponse"
         "402":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "503":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       security:
         - bearerAuth: []
       x-mint:
@@ -94,17 +93,31 @@ paths:
     get:
       operationId: getBanksAccounts
       tags:
-        - Banking - Accounts
-      summary: List bank connections with provider-owned sub-accounts
+        - Banka - Bağlantılar
+      summary: Provider alt hesaplarıyla banka bağlantılarını listele
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/BankAccountListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
+        - name: page
+          in: query
+          description: Sayfa numarası.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Sayfadaki kayıt sayısı; en fazla 250.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 250
       security:
         - bearerAuth: []
       x-mint:
@@ -113,11 +126,11 @@ paths:
     post:
       operationId: postBanksAccounts
       tags:
-        - Banking - Accounts
-      summary: Register a bank connection for the tenant
-      description: A tenant can register multiple independent connections for the same bank. Currency and
-        physical accounts are discovered by provider setup and returned as subAccounts. Demo and
-        production connections keep separate credential modes.
+        - Banka - Bağlantılar
+      summary: Firmaya yeni banka bağlantısı ekle
+      description: Bir firma aynı banka için birden fazla bağımsız bağlantı oluşturabilir. Para birimi ve
+        fiziksel hesaplar provider setup sırasında keşfedilir ve subAccounts alanında döner. Demo ve
+        production bağlantıları ayrı credential modları kullanır.
       requestBody:
         required: true
         content:
@@ -126,18 +139,18 @@ paths:
               $ref: "#/components/schemas/BankAccountCreate"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankAccountResponse"
         "402":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       parameters:
         - name: x-company-id
           in: header
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       security:
         - bearerAuth: []
       x-mint:
@@ -149,14 +162,14 @@ paths:
     get:
       operationId: getBanksAccountsById
       tags:
-        - Banking - Accounts
-      summary: Bank account connector detail
+        - Banka - Bağlantılar
+      summary: Banka bağlantısı detayını getir
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankAccountResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -168,8 +181,8 @@ paths:
     put:
       operationId: putBanksAccountsById
       tags:
-        - Banking - Accounts
-      summary: Update bank account connector
+        - Banka - Bağlantılar
+      summary: Banka bağlantısını güncelle
       requestBody:
         required: true
         content:
@@ -187,7 +200,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       security:
         - bearerAuth: []
       x-mint:
@@ -196,10 +209,10 @@ paths:
     delete:
       operationId: deleteBanksAccountsById
       tags:
-        - Banking - Accounts
-      summary: Remove bank account connector
-      description: Removes the connection, encrypted credential and query schedule. Previously ingested
-        transactions and retained provider audit logs remain available as financial history.
+        - Banka - Bağlantılar
+      summary: Banka bağlantısını kaldır
+      description: Bağlantıyı, şifrelenmiş credential kaydını ve sorgu zamanlamasını kaldırır. Daha önce
+        alınmış hareketler ve saklanan provider denetim logları finansal geçmiş olarak korunur.
       responses:
         "200":
           $ref: "#/components/responses/StatusResponse"
@@ -211,7 +224,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       security:
         - bearerAuth: []
       x-mint:
@@ -221,19 +234,19 @@ paths:
     get:
       operationId: getBanksProviderVariables
       tags:
-        - Banking - Accounts
-      summary: List normalized provider connection field metadata
-      description: Returns field definitions only; provider credential values are never returned. Date
-        fields are transaction query controls, not stored credentials.
+        - Banka - Bağlantılar
+      summary: Provider bağlantı alanlarını listele
+      description: Yalnız alan tanımlarını döndürür; provider credential değerleri hiçbir zaman dönmez.
+        Tarih alanları saklanan credential değil, hareket sorgusu kontrolleridir.
       security:
         - bearerAuth: []
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/ProviderVariablesListResponse"
         "403":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "502":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: interactive
@@ -247,23 +260,23 @@ paths:
     get:
       operationId: getBanksProviderVariablesByBankCode
       tags:
-        - Banking - Accounts
-      summary: Read normalized provider connection field metadata for a bank
-      description: Requires a tenant admin or operator Bearer token and proxies metadata through Core
-        without exposing the provider envelope.
+        - Banka - Bağlantılar
+      summary: Bankanın provider bağlantı alanlarını getir
+      description: Firma admini veya operator Bearer token'ı gerektirir; provider envelope'unu açığa
+        çıkarmadan metadata'yı Core üzerinden iletir.
       security:
         - bearerAuth: []
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/ProviderVariablesResponse"
         "400":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "403":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "404":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "502":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: interactive
@@ -275,18 +288,18 @@ paths:
         required: true
         schema:
           type: string
-        description: Target tenant company id for the provider connection.
+        description: Provider bağlantısının hedef firma kimliği.
     get:
       operationId: getBanksAccountsByIdCredentials
       tags:
-        - Banking - Accounts
-      summary: Read encrypted provider credential status
-      description: Returns encryption metadata only; provider secrets are never returned.
+        - Banka - Bağlantılar
+      summary: Şifrelenmiş credential durumunu getir
+      description: Yalnız şifreleme metadata'sını döndürür; provider gizli değerleri hiçbir zaman dönmez.
       security:
         - bearerAuth: []
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankCredentialStatusResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -295,9 +308,9 @@ paths:
     put:
       operationId: putBanksAccountsByIdCredentials
       tags:
-        - Banking - Accounts
-      summary: Store or rotate encrypted provider credentials
-      description: Requires a tenant admin or operator Bearer token.
+        - Banka - Bağlantılar
+      summary: Provider credential bilgilerini şifreleyerek kaydet
+      description: Firma admini veya operator Bearer token'ı gerektirir.
       security:
         - bearerAuth: []
       requestBody:
@@ -308,7 +321,7 @@ paths:
               $ref: "#/components/schemas/BankProviderCredentialsWrite"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankCredentialStatusResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -317,14 +330,14 @@ paths:
     delete:
       operationId: deleteBanksAccountsByIdCredentials
       tags:
-        - Banking - Accounts
-      summary: Remove encrypted provider credentials
-      description: Requires a tenant admin or operator Bearer token.
+        - Banka - Bağlantılar
+      summary: Provider credential bilgilerini kaldır
+      description: Firma admini veya operator Bearer token'ı gerektirir.
       security:
         - bearerAuth: []
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankCredentialStatusResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -341,11 +354,11 @@ paths:
     get:
       operationId: getBanksAccountsByIdHealth
       tags:
-        - Banking - Accounts
-      summary: Return sanitized connector setup, sync, schedule and last-attempt health
+        - Banka - Bağlantılar
+      summary: Bağlantı sağlık özetini getir
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankConnectionHealthResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       security:
@@ -361,22 +374,22 @@ paths:
         required: true
         schema:
           type: string
-        description: Target tenant company id for the provider connection.
+        description: Provider bağlantısının hedef firma kimliği.
     post:
       operationId: postBanksAccountsByIdSetup
       tags:
-        - Banking - Accounts
-      summary: Discover and persist provider sub-accounts
-      description: Decrypts credentials only in memory and records a redacted provider audit event.
+        - Banka - Bağlantılar
+      summary: Provider alt hesaplarını keşfet ve kaydet
+      description: Credential değerlerini yalnız bellekte çözer ve maskelenmiş provider denetim olayı kaydeder.
       security:
         - bearerAuth: []
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankSetupResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "502":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
@@ -388,14 +401,14 @@ paths:
         required: true
         schema:
           type: string
-        description: Target tenant company id for the provider connection.
+        description: Provider bağlantısının hedef firma kimliği.
     post:
       operationId: postBanksAccountsByIdSync
       tags:
-        - Banking - Accounts
-      summary: Run an idempotent manual provider transaction sync
-      description: Requires a tenant admin or operator Bearer token and deduplicates by tenant, bank and
-        provider stamp.
+        - Banka - Bağlantılar
+      summary: Idempotent manuel banka senkronizasyonu çalıştır
+      description: Firma admini veya operator Bearer token'ı gerektirir; firma, banka ve providerStamp
+        alanlarıyla idempotent kayıt sağlar.
       security:
         - bearerAuth: []
       requestBody:
@@ -406,15 +419,15 @@ paths:
               $ref: "#/components/schemas/BankSyncRequest"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankSyncResponse"
         "402":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "422":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "502":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
@@ -422,135 +435,123 @@ paths:
     get:
       operationId: getBanksTransactionsExport
       tags:
-        - Banking - Transactions
-      summary: Export the filtered tenant transaction set as CSV
-      description: Uses the same allowlisted filters as the list endpoint and applies a configured row cap.
+        - Banka - Hareketler
+      summary: Filtrelenmiş banka hareketlerini CSV olarak dışa aktar
+      description: Liste endpointiyle aynı seçim filtrelerini ve sıralamayı kullanır. UTF-8 CSV çıktısında
+        spreadsheet formula injection karakterleri güvenli hâle getirilir ve yapılandırılmış satır
+        sınırı uygulanır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
-        - name: bankCode
+        - name: accountId
           in: query
-          schema:
-            type: string
-        - name: currency
-          in: query
+          description: Banka bağlantısı kimliği.
           schema:
             type: string
         - name: subAccountKey
           in: query
+          description: Provider-owned alt hesap kimliği.
           schema:
             type: string
+            maxLength: 128
+        - name: bankCode
+          in: query
+          description: Tek banka kodu veya virgülle ayrılmış banka kodları.
+          schema:
+            type: string
+            maxLength: 500
+        - name: currency
+          in: query
+          description: Tek para birimi veya virgülle ayrılmış para birimleri.
+          schema:
+            type: string
+            maxLength: 100
+        - name: incoming
+          in: query
+          description: true gelen, false giden hareketleri seçer.
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          description: Hareketin aktiflik durumu.
+          schema:
+            type: boolean
+        - name: idNo
+          in: query
+          description: Provider hareket numarası.
+          schema:
+            type: string
+            maxLength: 100
+        - name: iban
+          in: query
+          description: IBAN ile tam eşleşme.
+          schema:
+            type: string
+            maxLength: 100
+        - name: minAmount
+          in: query
+          description: Dahil en düşük tutar; maxAmount değerini aşamaz.
+          schema:
+            type: number
+        - name: maxAmount
+          in: query
+          description: Dahil en yüksek tutar.
+          schema:
+            type: number
         - name: from
           in: query
+          description: Dahil başlangıç zamanı; to değerinden sonra olamaz.
           schema:
             type: string
             format: date-time
         - name: to
           in: query
+          description: Dahil bitiş zamanı.
           schema:
             type: string
             format: date-time
-      responses:
-        "200":
-          description: UTF-8 CSV export
-          content:
-            text/csv:
-              schema:
-                type: string
-        "413":
-          $ref: "#/components/responses/StatusResponse"
-      security:
-        - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: interactive
-  /banks/transactions:
-    get:
-      operationId: getBanksTransactions
-      tags:
-        - Banking - Transactions
-      summary: List ingested bank transactions
-      responses:
-        "200":
-          $ref: "#/components/responses/ListResponse"
-        default:
-          $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
-      parameters:
-        - $ref: "#/components/parameters/XCompanyId"
-        - $ref: "#/components/parameters/XCompanyIds"
-        - name: pagination
+        - name: dateField
           in: query
+          description: Tarih aralığının uygulanacağı alan.
           schema:
             type: string
             enum:
-              - offset
-              - cursor
-        - name: cursor
-          in: query
-          schema:
-            type: string
-        - name: pageSize
-          in: query
-          description: Offset mode supports up to 250; cursor mode supports up to 100.
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 250
-        - name: bankCode
-          in: query
-          description: Single bank code or comma-separated allowlist.
-          schema:
-            type: string
-        - name: currency
-          in: query
-          schema:
-            type: string
-        - name: subAccountKey
-          in: query
-          schema:
-            type: string
-        - name: incoming
-          in: query
-          schema:
-            type: boolean
-        - name: from
-          in: query
-          schema:
-            type: string
-            format: date-time
-        - name: to
-          in: query
-          schema:
-            type: string
-            format: date-time
+              - transactionDate
+              - fetchedAt
+            default: transactionDate
         - name: q
           in: query
+          description: Açıklama, ad soyad ve providerStamp alanlarında güvenli metin araması.
           schema:
             type: string
             maxLength: 100
         - name: referenceSource
           in: query
+          description: Referans üçlüsünün kaynağı; diğer iki referans alanıyla birlikte zorunludur.
           schema:
             type: string
+            maxLength: 64
         - name: referenceType
           in: query
+          description: Referans varlık türü.
           schema:
             type: string
+            maxLength: 64
         - name: referenceId
           in: query
+          description: Harici referans kimliği.
           schema:
             type: string
+            maxLength: 256
         - name: tag
           in: query
+          description: Normalize edilmiş atama etiketi.
           schema:
             type: string
-        - name: includeAssignments
-          in: query
-          schema:
-            type: boolean
+            maxLength: 50
         - name: automationStatus
           in: query
+          description: Hareket otomasyonu çalışma durumu.
           schema:
             type: string
             enum:
@@ -562,6 +563,7 @@ paths:
               - dead
         - name: sortBy
           in: query
+          description: Sıralama alanı.
           schema:
             type: string
             enum:
@@ -569,60 +571,242 @@ paths:
               - fetchedAt
               - amount
               - balance
+            default: transactionDate
         - name: direction
           in: query
+          description: Sıralama yönü.
           schema:
             type: string
             enum:
               - asc
               - desc
+            default: desc
+      responses:
+        "200":
+          description: UTF-8 CSV export
+          content:
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "413":
+          $ref: "#/components/responses/ErrorResponse"
       security:
         - bearerAuth: []
       x-mint:
         metadata:
           playground: interactive
-    post:
-      operationId: postBanksTransactions
+  /banks/transactions:
+    get:
+      operationId: getBanksTransactions
       tags:
-        - Banking - Transactions
-      summary: Ingest bank transaction record
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TransactionCreate"
+        - Banka - Hareketler
+      summary: Banka hareketlerini listele
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
-        "402":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/BankTransactionListResponse"
+        default:
+          $ref: "#/components/responses/ErrorResponse"
+      description: Provider senkronizasyonuyla oluşan hareketleri tenant kapsamında döndürür. Hareketler
+        değiştirilemez; manuel iş bağlama işlemleri assignment endpointlerinden yapılır. Referans
+        filtreleri üçlü olarak birlikte gönderilmelidir.
       parameters:
-        - name: x-company-id
-          in: header
-          required: true
+        - $ref: "#/components/parameters/XCompanyId"
+        - $ref: "#/components/parameters/XCompanyIds"
+        - name: accountId
+          in: query
+          description: Banka bağlantısı kimliği.
           schema:
             type: string
-          description: Target tenant company id for write operation.
+        - name: subAccountKey
+          in: query
+          description: Provider-owned alt hesap kimliği.
+          schema:
+            type: string
+            maxLength: 128
+        - name: bankCode
+          in: query
+          description: Tek banka kodu veya virgülle ayrılmış banka kodları.
+          schema:
+            type: string
+            maxLength: 500
+        - name: currency
+          in: query
+          description: Tek para birimi veya virgülle ayrılmış para birimleri.
+          schema:
+            type: string
+            maxLength: 100
+        - name: incoming
+          in: query
+          description: true gelen, false giden hareketleri seçer.
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          description: Hareketin aktiflik durumu.
+          schema:
+            type: boolean
+        - name: idNo
+          in: query
+          description: Provider hareket numarası.
+          schema:
+            type: string
+            maxLength: 100
+        - name: iban
+          in: query
+          description: IBAN ile tam eşleşme.
+          schema:
+            type: string
+            maxLength: 100
+        - name: minAmount
+          in: query
+          description: Dahil en düşük tutar; maxAmount değerini aşamaz.
+          schema:
+            type: number
+        - name: maxAmount
+          in: query
+          description: Dahil en yüksek tutar.
+          schema:
+            type: number
+        - name: from
+          in: query
+          description: Dahil başlangıç zamanı; to değerinden sonra olamaz.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Dahil bitiş zamanı.
+          schema:
+            type: string
+            format: date-time
+        - name: dateField
+          in: query
+          description: Tarih aralığının uygulanacağı alan.
+          schema:
+            type: string
+            enum:
+              - transactionDate
+              - fetchedAt
+            default: transactionDate
+        - name: q
+          in: query
+          description: Açıklama, ad soyad ve providerStamp alanlarında güvenli metin araması.
+          schema:
+            type: string
+            maxLength: 100
+        - name: referenceSource
+          in: query
+          description: Referans üçlüsünün kaynağı; diğer iki referans alanıyla birlikte zorunludur.
+          schema:
+            type: string
+            maxLength: 64
+        - name: referenceType
+          in: query
+          description: Referans varlık türü.
+          schema:
+            type: string
+            maxLength: 64
+        - name: referenceId
+          in: query
+          description: Harici referans kimliği.
+          schema:
+            type: string
+            maxLength: 256
+        - name: tag
+          in: query
+          description: Normalize edilmiş atama etiketi.
+          schema:
+            type: string
+            maxLength: 50
+        - name: automationStatus
+          in: query
+          description: Hareket otomasyonu çalışma durumu.
+          schema:
+            type: string
+            enum:
+              - legacy
+              - pending
+              - processing
+              - retry
+              - completed
+              - dead
+        - name: sortBy
+          in: query
+          description: Sıralama alanı.
+          schema:
+            type: string
+            enum:
+              - transactionDate
+              - fetchedAt
+              - amount
+              - balance
+            default: transactionDate
+        - name: direction
+          in: query
+          description: Sıralama yönü.
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - name: includeAssignments
+          in: query
+          description: true ise atama detaylarını hareketlere ekler.
+          schema:
+            type: boolean
+            default: false
+        - name: pagination
+          in: query
+          description: Offset veya cursor sayfalama modu.
+          schema:
+            type: string
+            enum:
+              - offset
+              - cursor
+            default: offset
+        - name: cursor
+          in: query
+          description: Cursor modunda bir önceki pageInfo.nextCursor değeri.
+          schema:
+            type: string
+            maxLength: 2048
+        - name: page
+          in: query
+          description: Offset modunda sayfa numarası.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Offset modunda en fazla 250, cursor modunda en fazla 100. Sınır aşımı 400 döndürür;
+            sessiz kırpma yapılmaz.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 250
       security:
         - bearerAuth: []
       x-mint:
         metadata:
-          playground: simple
+          playground: interactive
   /banks/transactions/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
     get:
       operationId: getBanksTransactionsById
       tags:
-        - Banking - Transactions
-      summary: Transaction detail
+        - Banka - Hareketler
+      summary: Banka hareketi detayını getir
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankTransactionResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -631,68 +815,65 @@ paths:
       x-mint:
         metadata:
           playground: interactive
-    put:
-      operationId: putBanksTransactionsById
-      tags:
-        - Banking - Transactions
-      summary: Update transaction metadata
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TransactionUpdate"
-      responses:
-        "200":
-          $ref: "#/components/responses/StatusResponse"
-        default:
-          $ref: "#/components/responses/ErrorResponse"
-      parameters:
-        - name: x-company-id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Target tenant company id for write operation.
-      security:
-        - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: simple
-    delete:
-      operationId: deleteBanksTransactionsById
-      tags:
-        - Banking - Transactions
-      summary: Delete transaction record
-      responses:
-        "200":
-          $ref: "#/components/responses/StatusResponse"
-        default:
-          $ref: "#/components/responses/ErrorResponse"
-      parameters:
-        - name: x-company-id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Target tenant company id for write operation.
-      security:
-        - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: simple
   /banks/transaction-rules:
     get:
       operationId: getBanksTransactionRules
       tags:
-        - Banking - Automation
-      summary: List tenant transaction rules
+        - Banka - Otomasyon
+      summary: Hareket eşleştirme kurallarını listele
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
+        - name: status
+          in: query
+          description: Kural durumu.
+          schema:
+            type: string
+            enum:
+              - active
+              - paused
+              - archived
+        - name: source
+          in: query
+          description: Harici referans kaynağı.
+          schema:
+            type: string
+            maxLength: 64
+        - name: entityType
+          in: query
+          description: Harici referans varlık türü.
+          schema:
+            type: string
+            maxLength: 64
+        - name: externalId
+          in: query
+          description: Harici referans kimliği.
+          schema:
+            type: string
+            maxLength: 256
+        - name: q
+          in: query
+          description: Kural adında metin araması.
+          schema:
+            type: string
+            maxLength: 100
+        - name: page
+          in: query
+          description: Sayfa numarası.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Sayfadaki kayıt sayısı; en fazla 100.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/TransactionRuleListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       security:
@@ -703,8 +884,8 @@ paths:
     post:
       operationId: postBanksTransactionRules
       tags:
-        - Banking - Automation
-      summary: Create a transaction rule
+        - Banka - Otomasyon
+      summary: Hareket eşleştirme kuralı oluştur
       security:
         - bearerAuth: []
       parameters:
@@ -717,7 +898,7 @@ paths:
               $ref: "#/components/schemas/TransactionRuleCreate"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -729,14 +910,14 @@ paths:
     get:
       operationId: getBanksTransactionRulesById
       tags:
-        - Banking - Automation
-      summary: Get transaction rule detail
+        - Banka - Otomasyon
+      summary: Hareket kuralı detayını getir
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       security:
@@ -747,8 +928,8 @@ paths:
     put:
       operationId: putBanksTransactionRulesById
       tags:
-        - Banking - Automation
-      summary: Update a rule using optimistic version locking
+        - Banka - Otomasyon
+      summary: Hareket kuralını sürüm kontrolüyle güncelle
       security:
         - bearerAuth: []
       parameters:
@@ -761,17 +942,17 @@ paths:
               $ref: "#/components/schemas/TransactionRuleUpdate"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
     delete:
       operationId: deleteBanksTransactionRulesById
       tags:
-        - Banking - Automation
-      summary: Archive a rule without changing existing assignments
+        - Banka - Otomasyon
+      summary: Hareket kuralını arşivle
       security:
         - bearerAuth: []
       parameters:
@@ -784,7 +965,7 @@ paths:
             minimum: 1
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -794,8 +975,8 @@ paths:
     patch:
       operationId: patchBanksTransactionRulesByIdPause
       tags:
-        - Banking - Automation
-      summary: Pause future rule evaluation
+        - Banka - Otomasyon
+      summary: Hareket kuralını duraklat
       security:
         - bearerAuth: []
       parameters:
@@ -809,7 +990,7 @@ paths:
               $ref: "#/components/schemas/RuleVersionRequest"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -819,8 +1000,8 @@ paths:
     patch:
       operationId: patchBanksTransactionRulesByIdResume
       tags:
-        - Banking - Automation
-      summary: Resume future rule evaluation
+        - Banka - Otomasyon
+      summary: Hareket kuralını yeniden etkinleştir
       security:
         - bearerAuth: []
       parameters:
@@ -834,7 +1015,7 @@ paths:
               $ref: "#/components/schemas/RuleVersionRequest"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -844,8 +1025,8 @@ paths:
     post:
       operationId: postBanksTransactionRulesByIdPreviewRuns
       tags:
-        - Banking - Automation
-      summary: Queue a read-only historical rule preview
+        - Banka - Otomasyon
+      summary: Salt okunur geçmiş eşleşme önizlemesi başlat
       security:
         - bearerAuth: []
       parameters:
@@ -858,7 +1039,7 @@ paths:
               $ref: "#/components/schemas/TransactionRulePreviewRequest"
       responses:
         "202":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleRunResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -868,8 +1049,8 @@ paths:
     post:
       operationId: postBanksTransactionRulesByIdBackfillRuns
       tags:
-        - Banking - Automation
-      summary: Queue a backfill from a completed current preview
+        - Banka - Otomasyon
+      summary: Tamamlanmış önizlemeden backfill başlat
       security:
         - bearerAuth: []
       parameters:
@@ -883,9 +1064,9 @@ paths:
               $ref: "#/components/schemas/TransactionRuleBackfillRequest"
       responses:
         "202":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleRunResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
@@ -893,14 +1074,39 @@ paths:
     get:
       operationId: getBanksTransactionRuleRuns
       tags:
-        - Banking - Automation
-      summary: List preview and backfill runs
+        - Banka - Otomasyon
+      summary: Preview ve backfill çalışmalarını listele
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
+        - name: ruleId
+          in: query
+          description: Kural kimliği.
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Çalışma durumu.
+          schema:
+            type: string
+            enum:
+              - pending
+              - running
+              - completed
+              - retry
+              - dead
+              - canceled
+        - name: type
+          in: query
+          description: Çalışma türü.
+          schema:
+            type: string
+            enum:
+              - preview
+              - backfill
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/TransactionRuleRunListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       security:
@@ -912,15 +1118,15 @@ paths:
     get:
       operationId: getBanksTransactionRuleRunsById
       tags:
-        - Banking - Automation
-      summary: Get rule run progress
+        - Banka - Otomasyon
+      summary: Kural çalışması ilerlemesini getir
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleRunResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       security:
@@ -932,8 +1138,8 @@ paths:
     post:
       operationId: postBanksTransactionRuleRunsByIdRetry
       tags:
-        - Banking - Automation
-      summary: Retry a failed rule run
+        - Banka - Otomasyon
+      summary: Başarısız kural çalışmasını yeniden dene
       security:
         - bearerAuth: []
       parameters:
@@ -941,7 +1147,7 @@ paths:
         - $ref: "#/components/parameters/XCompanyIdRequired"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleRunResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -951,8 +1157,8 @@ paths:
     post:
       operationId: postBanksTransactionRuleRunsByIdCancel
       tags:
-        - Banking - Automation
-      summary: Cancel a pending or running rule run
+        - Banka - Otomasyon
+      summary: Bekleyen veya çalışan kural işini iptal et
       security:
         - bearerAuth: []
       parameters:
@@ -960,7 +1166,7 @@ paths:
         - $ref: "#/components/parameters/XCompanyIdRequired"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionRuleRunResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -970,15 +1176,15 @@ paths:
     get:
       operationId: getBanksTransactionsByIdAssignments
       tags:
-        - Banking - Automation
-      summary: List manual and automatic transaction assignments
+        - Banka - Otomasyon
+      summary: Hareketin manuel ve otomatik atamalarını listele
       parameters:
         - $ref: "#/components/parameters/Id"
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/TransactionAssignmentListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       security:
@@ -989,8 +1195,8 @@ paths:
     post:
       operationId: postBanksTransactionsByIdAssignments
       tags:
-        - Banking - Automation
-      summary: Add or reactivate a protected manual assignment
+        - Banka - Otomasyon
+      summary: Harekete manuel referans veya etiket ata
       security:
         - bearerAuth: []
       parameters:
@@ -1004,7 +1210,7 @@ paths:
               $ref: "#/components/schemas/TransactionAssignmentCreate"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionAssignmentResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -1022,8 +1228,8 @@ paths:
     put:
       operationId: putBanksTransactionsByIdAssignmentsByAssignmentId
       tags:
-        - Banking - Automation
-      summary: Update a manual assignment
+        - Banka - Otomasyon
+      summary: Manuel hareket atamasını güncelle
       security:
         - bearerAuth: []
       requestBody:
@@ -1034,24 +1240,24 @@ paths:
               $ref: "#/components/schemas/TransactionAssignmentWrite"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/TransactionAssignmentResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
     delete:
       operationId: deleteBanksTransactionsByIdAssignmentsByAssignmentId
       tags:
-        - Banking - Automation
-      summary: Delete a manual assignment
+        - Banka - Otomasyon
+      summary: Manuel hareket atamasını sil
       security:
         - bearerAuth: []
       responses:
         "200":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/DeleteResultResponse"
         "409":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
@@ -1059,8 +1265,8 @@ paths:
     post:
       operationId: postBanksTransactionsByIdAutomationRetry
       tags:
-        - Banking - Automation
-      summary: Retry dead or failed transaction automation
+        - Banka - Otomasyon
+      summary: Başarısız hareket otomasyonunu yeniden dene
       security:
         - bearerAuth: []
       parameters:
@@ -1068,7 +1274,7 @@ paths:
         - $ref: "#/components/parameters/XCompanyIdRequired"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankTransactionResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       x-mint:
@@ -1078,17 +1284,31 @@ paths:
     get:
       operationId: getBanksAccountQuerySchedules
       tags:
-        - Banking - Polling
-      summary: List connector polling schedules
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlamalarını listele
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/BankScheduleListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
+        - name: page
+          in: query
+          description: Sayfa numarası.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Sayfadaki kayıt sayısı; en fazla 250.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 250
       security:
         - bearerAuth: []
       x-mint:
@@ -1097,9 +1317,9 @@ paths:
     post:
       operationId: postBanksAccountQuerySchedules
       tags:
-        - Banking - Polling
-      summary: Create connector polling schedule
-      description: Derives bankCode from the tenant-owned account and initializes nextRunAt.
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlaması oluştur
+      description: bankCode değerini firmaya ait bağlantıdan üretir ve nextRunAt alanını hesaplar.
       security:
         - bearerAuth: []
       requestBody:
@@ -1110,7 +1330,7 @@ paths:
               $ref: "#/components/schemas/ScheduleCreate"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankScheduleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
       parameters:
@@ -1119,7 +1339,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       x-mint:
         metadata:
           playground: simple
@@ -1129,14 +1349,14 @@ paths:
     get:
       operationId: getBanksAccountQuerySchedulesById
       tags:
-        - Banking - Polling
-      summary: Polling schedule detail
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlaması detayını getir
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankScheduleResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -1148,8 +1368,8 @@ paths:
     put:
       operationId: putBanksAccountQuerySchedulesById
       tags:
-        - Banking - Polling
-      summary: Update polling schedule
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlamasını güncelle
       security:
         - bearerAuth: []
       requestBody:
@@ -1169,15 +1389,15 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       x-mint:
         metadata:
           playground: simple
     delete:
       operationId: deleteBanksAccountQuerySchedulesById
       tags:
-        - Banking - Polling
-      summary: Delete polling schedule
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlamasını sil
       security:
         - bearerAuth: []
       responses:
@@ -1191,7 +1411,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       x-mint:
         metadata:
           playground: simple
@@ -1201,9 +1421,9 @@ paths:
     patch:
       operationId: patchBanksAccountQuerySchedulesByIdPause
       tags:
-        - Banking - Polling
-      summary: Pause polling schedule
-      description: Cancels the active schedule lease; an in-flight provider result remains idempotent.
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlamasını duraklat
+      description: Aktif zamanlama lease'ini iptal eder; devam eden provider sonucu idempotent kalır.
       security:
         - bearerAuth: []
       responses:
@@ -1217,7 +1437,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       x-mint:
         metadata:
           playground: simple
@@ -1227,9 +1447,9 @@ paths:
     patch:
       operationId: patchBanksAccountQuerySchedulesByIdResume
       tags:
-        - Banking - Polling
-      summary: Resume polling schedule
-      description: Recalculates nextRunAt from the schedule timezone and timing rules.
+        - Banka - Zamanlamalar
+      summary: Banka sorgu zamanlamasını yeniden etkinleştir
+      description: nextRunAt değerini zamanlamanın saat dilimi ve çalışma kurallarına göre yeniden hesaplar.
       security:
         - bearerAuth: []
       responses:
@@ -1243,7 +1463,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Target tenant company id for write operation.
+          description: Yazma işleminin hedef firma kimliği.
       x-mint:
         metadata:
           playground: simple
@@ -1251,14 +1471,14 @@ paths:
     get:
       operationId: getBanksDashboardCatalog
       tags:
-        - Banking - Dashboard
-      summary: Return allowed dashboard DSL catalog
+        - Banka - Analitik
+      summary: Dashboard sorgu kataloğunu getir
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/DashboardCatalogResponse"
         "403":
-          $ref: "#/components/responses/StatusResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+          $ref: "#/components/responses/ErrorResponse"
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -1271,8 +1491,8 @@ paths:
     post:
       operationId: postBanksDashboardQuery
       tags:
-        - Banking - Dashboard
-      summary: Execute flexible dashboard widget query
+        - Banka - Analitik
+      summary: Dashboard analitik sorgusunu çalıştır
       requestBody:
         required: true
         content:
@@ -1281,14 +1501,14 @@ paths:
               $ref: "#/components/schemas/DashboardQueryRequest"
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/DashboardQueryResponse"
         "400":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "403":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "422":
-          $ref: "#/components/responses/StatusResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+          $ref: "#/components/responses/ErrorResponse"
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -1301,17 +1521,98 @@ paths:
     get:
       operationId: getLogsBankRequestLogs
       tags:
-        - Audit - Connector Logs
-      summary: List bank connector request logs
+        - Denetim - Connector Logları
+      summary: Banka connector loglarını listele
       responses:
         "200":
-          $ref: "#/components/responses/ListResponse"
+          $ref: "#/components/responses/BankRequestLogListResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
+        - name: page
+          in: query
+          description: Sayfa numarası.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Sayfadaki kayıt sayısı; en fazla 250.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 250
+        - name: companies
+          in: query
+          description: Yetkili kapsam içindeki tek firma kimliği.
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          description: Banka bağlantısı kimliği.
+          schema:
+            type: string
+        - name: scheduleId
+          in: query
+          description: Sorgu zamanlaması kimliği.
+          schema:
+            type: string
+        - name: bankCode
+          in: query
+          description: Banka kodu.
+          schema:
+            type: string
+        - name: provider
+          in: query
+          description: Connector/provider adı.
+          schema:
+            type: string
+        - name: triggerType
+          in: query
+          description: Çağrının tetik türü.
+          schema:
+            type: string
+            enum:
+              - cron
+              - manual
+              - retry
+              - system
+        - name: requestId
+          in: query
+          description: İstek kimliği.
+          schema:
+            type: string
+        - name: correlationId
+          in: query
+          description: Korelasyon kimliği.
+          schema:
+            type: string
+        - name: isSuccess
+          in: query
+          description: Başarılı veya başarısız denemeleri seçer.
+          schema:
+            type: boolean
+        - name: statusCode
+          in: query
+          description: Provider HTTP durum kodu.
+          schema:
+            type: integer
+        - name: startDate
+          in: query
+          description: Log zaman aralığının dahil başlangıcı.
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          description: Log zaman aralığının dahil bitişi.
+          schema:
+            type: string
+            format: date-time
       security:
         - bearerAuth: []
       x-mint:
@@ -1323,14 +1624,14 @@ paths:
     get:
       operationId: getLogsBankRequestLogsById
       tags:
-        - Audit - Connector Logs
-      summary: Bank connector log detail
+        - Denetim - Connector Logları
+      summary: Banka connector logu detayını getir
       responses:
         "200":
-          $ref: "#/components/responses/ItemResponse"
+          $ref: "#/components/responses/BankRequestLogResponse"
         default:
           $ref: "#/components/responses/ErrorResponse"
-      description: Default read scope includes all authorized companies when no company header is provided.
+      description: Firma header'ı verilmezse okuma kapsamı kullanıcının yetkili olduğu tüm firmaları içerir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
@@ -1343,8 +1644,8 @@ paths:
     post:
       operationId: postAuthLogin
       tags:
-        - Identity - Auth
-      summary: Authenticate user and issue token pair
+        - Kimlik - Oturum
+      summary: Kullanıcı oturumu aç ve token üret
       security: []
       parameters:
         - $ref: "#/components/parameters/XAuthMode"
@@ -1358,7 +1659,7 @@ paths:
         "200":
           $ref: "#/components/responses/ItemResponse"
         "401":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
@@ -1366,13 +1667,13 @@ paths:
     post:
       operationId: postAuthRefresh
       tags:
-        - Identity - Auth
-      summary: Rotate refresh token and issue new access token
+        - Kimlik - Oturum
+      summary: Refresh token döndür ve yeni access token üret
       security:
         - {}
         - refreshCookie: []
-      description: Accepts refreshToken in the body for non-browser clients or the HttpOnly refresh cookie
-        for web clients.
+      description: Tarayıcı dışı istemciler için body içindeki refreshToken değerini, web istemcileri için
+        HttpOnly refresh cookie'sini kabul eder.
       parameters:
         - $ref: "#/components/parameters/XAuthMode"
       requestBody:
@@ -1385,7 +1686,7 @@ paths:
         "200":
           $ref: "#/components/responses/ItemResponse"
         "401":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       x-mint:
         metadata:
           playground: simple
@@ -1393,12 +1694,13 @@ paths:
     post:
       operationId: postAuthLogout
       tags:
-        - Identity - Auth
-      summary: Revoke refresh token session
+        - Kimlik - Oturum
+      summary: Refresh token oturumunu sonlandır
       security:
         - {}
         - refreshCookie: []
-      description: Accepts refreshToken in the body or revokes and clears the HttpOnly refresh cookie.
+      description: Body içindeki refreshToken oturumunu veya HttpOnly refresh cookie oturumunu sonlandırır
+        ve cookie'yi temizler.
       parameters:
         - $ref: "#/components/parameters/XAuthMode"
       requestBody:
@@ -1419,13 +1721,13 @@ paths:
     get:
       operationId: getAuthMe
       tags:
-        - Identity - Auth
-      summary: Hydrate the authenticated user and company memberships
+        - Kimlik - Oturum
+      summary: Aktif kullanıcı ve firma üyeliklerini getir
       responses:
         "200":
           $ref: "#/components/responses/ItemResponse"
         "401":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       security:
         - bearerAuth: []
       x-mint:
@@ -1434,8 +1736,8 @@ paths:
     patch:
       operationId: patchAuthMe
       tags:
-        - Identity - Auth
-      summary: Update the authenticated user profile and access policy
+        - Kimlik - Oturum
+      summary: Aktif kullanıcı profilini ve erişim politikasını güncelle
       requestBody:
         required: true
         content:
@@ -1446,9 +1748,9 @@ paths:
         "200":
           $ref: "#/components/responses/ItemResponse"
         "400":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "401":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       security:
         - bearerAuth: []
       x-mint:
@@ -1458,8 +1760,8 @@ paths:
     post:
       operationId: postAuthChangePassword
       tags:
-        - Identity - Auth
-      summary: Change the authenticated user password and revoke refresh sessions
+        - Kimlik - Oturum
+      summary: Kullanıcı şifresini değiştir ve refresh oturumlarını kapat
       requestBody:
         required: true
         content:
@@ -1470,505 +1772,11 @@ paths:
         "200":
           $ref: "#/components/responses/ItemResponse"
         "400":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
         "401":
-          $ref: "#/components/responses/StatusResponse"
+          $ref: "#/components/responses/ErrorResponse"
       security:
         - bearerAuth: []
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/usage:
-    get:
-      operationId: getPaymentUsage
-      tags:
-        - Payments - Orchestration
-      summary: Get Virtual POS and successful payment plan usage
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-        "503":
-          $ref: "#/components/responses/StatusResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-  /payments/providers:
-    get:
-      operationId: listPaymentProviders
-      tags:
-        - Payments - Orchestration
-      summary: List enabled payment providers
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-  /payments/card-brands:
-    get:
-      operationId: listPaymentCardBrands
-      tags:
-        - Payments - Orchestration
-      summary: List supported card families
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-  /payments/settings:
-    get:
-      operationId: getPaymentSettings
-      tags:
-        - Payments - Orchestration
-      summary: Get tenant payment settings
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-    put:
-      operationId: updatePaymentSettings
-      tags:
-        - Payments - Orchestration
-      summary: Update allowed origins, webhook and routing settings
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/settings/webhook-secret:
-    post:
-      operationId: rotatePaymentWebhookSecret
-      tags:
-        - Payments - Orchestration
-      summary: Rotate and return the tenant webhook secret once
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses:
-    get:
-      operationId: listVirtualPoses
-      tags:
-        - Payments - Orchestration
-      summary: List tenant Virtual POS connections
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-    post:
-      operationId: createVirtualPos
-      tags:
-        - Payments - Orchestration
-      summary: Create a Virtual POS connection
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses/{id}:
-    parameters:
-      - $ref: "#/components/parameters/XCompanyIdRequired"
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-    get:
-      operationId: getVirtualPos
-      tags:
-        - Payments - Orchestration
-      summary: Get a Virtual POS connection
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-    put:
-      operationId: updateVirtualPos
-      tags:
-        - Payments - Orchestration
-      summary: Update a Virtual POS connection
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        "200":
-          $ref: "#/components/responses/StatusResponse"
-      x-mint:
-        metadata:
-          playground: simple
-    delete:
-      operationId: deleteVirtualPos
-      tags:
-        - Payments - Orchestration
-      summary: Delete a Virtual POS connection
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          $ref: "#/components/responses/StatusResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses/{id}/credentials:
-    parameters:
-      - $ref: "#/components/parameters/XCompanyIdRequired"
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-    get:
-      operationId: getVirtualPosCredentialStatus
-      tags:
-        - Payments - Orchestration
-      summary: Get credential metadata without secret values
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-    put:
-      operationId: writeVirtualPosCredentials
-      tags:
-        - Payments - Orchestration
-      summary: Encrypt and replace Virtual POS credentials
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              writeOnly: true
-              additionalProperties: true
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-    delete:
-      operationId: deleteVirtualPosCredentials
-      tags:
-        - Payments - Orchestration
-      summary: Delete Virtual POS credentials
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses/{id}/verify:
-    post:
-      operationId: verifyVirtualPos
-      tags:
-        - Payments - Orchestration
-      summary: Test and activate a configured Virtual POS
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses/{posId}/rate-plans:
-    parameters:
-      - $ref: "#/components/parameters/XCompanyIdRequired"
-      - name: posId
-        in: path
-        required: true
-        schema:
-          type: string
-    get:
-      operationId: listVirtualPosRatePlans
-      tags:
-        - Payments - Orchestration
-      summary: List rate plan versions
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-    post:
-      operationId: createVirtualPosRatePlan
-      tags:
-        - Payments - Orchestration
-      summary: Create a draft rate plan
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - rows
-              properties:
-                rows:
-                  type: array
-                  items:
-                    type: object
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses/{posId}/rate-plans/{planId}:
-    put:
-      operationId: updateVirtualPosRatePlan
-      tags:
-        - Payments - Orchestration
-      summary: Update draft rate rows
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: posId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: planId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - rows
-              properties:
-                rows:
-                  type: array
-                  items:
-                    type: object
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/virtual-poses/{posId}/rate-plans/{planId}/publish:
-    post:
-      operationId: publishVirtualPosRatePlan
-      tags:
-        - Payments - Orchestration
-      summary: Publish and atomically activate a rate plan
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: posId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: planId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/intents:
-    get:
-      operationId: listPaymentIntents
-      tags:
-        - Payments - Orchestration
-      summary: List payment intents
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-    post:
-      operationId: createPaymentIntent
-      tags:
-        - Payments - Orchestration
-      summary: Create a single-use payment session
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-            maxLength: 128
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PaymentIntentCreate"
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/intents/{id}:
-    get:
-      operationId: getPaymentIntent
-      tags:
-        - Payments - Orchestration
-      summary: Get canonical payment status
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: interactive
-  /payments/intents/{id}/cancel:
-    post:
-      operationId: cancelPaymentIntent
-      tags:
-        - Payments - Orchestration
-      summary: Cancel an unsettled payment
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
-      x-mint:
-        metadata:
-          playground: simple
-  /payments/intents/{id}/refunds:
-    post:
-      operationId: refundPaymentIntent
-      tags:
-        - Payments - Orchestration
-      summary: Create a full or partial refund
-      parameters:
-        - $ref: "#/components/parameters/XCompanyIdRequired"
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-            maxLength: 128
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - amountMinor
-              properties:
-                amountMinor:
-                  type: integer
-                  minimum: 1
-      responses:
-        "200":
-          $ref: "#/components/responses/ItemResponse"
       x-mint:
         metadata:
           playground: simple
@@ -1995,22 +1803,22 @@ components:
       required: false
       schema:
         type: string
-      description: Target tenant company id. Required for write operations on customer banking endpoints.
+      description: Hedef firma kimliği. Müşteri banka endpointlerindeki yazma işlemleri için zorunludur.
     XCompanyIdRequired:
       name: x-company-id
       in: header
       required: true
       schema:
         type: string
-      description: Target tenant company id for a write operation.
+      description: Yazma işleminin hedef firma kimliği.
     XCompanyIds:
       name: x-company-ids
       in: header
       required: false
       schema:
         type: string
-      description: Optional comma-separated company ids for read scope filtering. If omitted, all
-        authorized companies are used.
+      description: Okuma kapsamını daraltan opsiyonel, virgülle ayrılmış firma kimlikleri. Gönderilmezse
+        yetkili tüm firmalar kullanılır.
     XAuthMode:
       name: x-auth-mode
       in: header
@@ -2019,11 +1827,11 @@ components:
         type: string
         enum:
           - cookie
-      description: Set to cookie for browser sessions. The refresh token is stored in an HttpOnly cookie
-        and omitted from JSON.
+      description: Tarayıcı oturumlarında cookie olarak gönderilir. Refresh token HttpOnly cookie'de
+        saklanır ve JSON yanıta eklenmez.
   responses:
     ErrorResponse:
-      description: Request failed
+      description: İstek başarısız oldu.
       content:
         application/json:
           schema:
@@ -2034,50 +1842,89 @@ components:
               status:
                 type: boolean
                 const: false
-              error:
+              code:
+                type: string
+                description: Kararlı hata kodu; kodlanmış domain ve güvenlik hatalarında döner.
+              message:
+                type: string
+                description: İnsan tarafından okunabilir hata açıklaması; mevcutsa entegrasyon kararı için
+                  kullanılmamalıdır.
+              meta:
                 type: object
                 additionalProperties: true
+              result:
+                type: array
+                deprecated: true
+                description: Legacy Joi doğrulama hatalarında dönen alan listesi.
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                    joiType:
+                      type: string
+                    path:
+                      type:
+                        - string
+                        - number
+                    label:
+                      type: string
+                  additionalProperties: false
+              description:
+                type: string
+            additionalProperties: false
           example:
             status: false
-            error:
-              code: AUTHENTICATION_REQUIRED
-              message: Authentication is required
+            code: TRANSACTION_AMOUNT_RANGE_INVALID
+            message: minAmount, maxAmount değerinden büyük olamaz.
     StatusResponse:
-      description: Operation completed
+      description: İşlem tamamlandı.
       content:
         application/json:
           schema:
             type: object
+            required:
+              - status
             properties:
               status:
                 type: boolean
+                const: true
           example:
             status: true
     ItemResponse:
-      description: Single entity response
+      description: Tek kaynak yanıtı.
       content:
         application/json:
           schema:
             type: object
+            required:
+              - status
+              - result
             properties:
               status:
                 type: boolean
+                const: true
               result:
                 type: object
                 additionalProperties: true
           example:
             status: true
             result:
-              id: 64f000000000000000000001
+              id: 66b0f09a8f10000000000001
     ListResponse:
-      description: Paginated list response
+      description: Sayfalanmış liste yanıtı.
       content:
         application/json:
           schema:
             type: object
+            required:
+              - status
+              - result
+              - paginate
             properties:
               status:
                 type: boolean
+                const: true
               result:
                 type: array
                 items:
@@ -2102,32 +1949,439 @@ components:
               size: 25
               page: 1
               totalPage: 0
+    BankUsageResponse:
+      description: Banka kullanım ve limit özeti.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankUsageSummary"
+            additionalProperties: false
+    BankAccountResponse:
+      description: Banka bağlantısı.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankAccount"
+            additionalProperties: false
+    BankAccountListResponse:
+      description: Sayfalanmış banka bağlantıları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+              - paginate
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankAccount"
+              paginate:
+                $ref: "#/components/schemas/OffsetPagination"
+            additionalProperties: false
+    ProviderVariablesResponse:
+      description: Banka provider alan tanımları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/ProviderVariables"
+            additionalProperties: false
+    ProviderVariablesListResponse:
+      description: Desteklenen bankaların provider alan tanımları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProviderVariables"
+            additionalProperties: false
+    BankCredentialStatusResponse:
+      description: Şifrelenmiş credential durumu; gizli değerler hiçbir zaman dönmez.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankCredentialStatus"
+            additionalProperties: false
+    BankSetupResponse:
+      description: Provider tarafından keşfedilen alt hesaplar.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankSetupResult"
+            additionalProperties: false
+    BankSyncResponse:
+      description: Idempotent senkronizasyon özeti.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankSyncResult"
+            additionalProperties: false
+    BankConnectionHealthResponse:
+      description: Bağlantı, credential, zamanlama ve son senkronizasyon sağlık özeti.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankConnectionHealth"
+            additionalProperties: false
+    BankTransactionResponse:
+      description: Provider-owned banka hareketi.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankTransaction"
+            additionalProperties: false
+    BankTransactionListResponse:
+      description: Offset veya cursor ile sayfalanmış banka hareketleri.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - type: object
+                required:
+                  - status
+                  - result
+                  - paginate
+                properties:
+                  status:
+                    type: boolean
+                    const: true
+                  result:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BankTransaction"
+                  paginate:
+                    $ref: "#/components/schemas/OffsetPagination"
+                additionalProperties: false
+              - type: object
+                required:
+                  - status
+                  - result
+                  - pageInfo
+                properties:
+                  status:
+                    type: boolean
+                    const: true
+                  result:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BankTransaction"
+                  pageInfo:
+                    $ref: "#/components/schemas/CursorPageInfo"
+                additionalProperties: false
+    TransactionAssignmentResponse:
+      description: Hareket ataması.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/TransactionAssignment"
+            additionalProperties: false
+    TransactionAssignmentListResponse:
+      description: Harekete ait manuel ve otomatik atamalar.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TransactionAssignment"
+            additionalProperties: false
+    TransactionRuleResponse:
+      description: Hareket eşleştirme kuralı.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/TransactionRule"
+            additionalProperties: false
+    TransactionRuleListResponse:
+      description: Sayfalanmış hareket kuralları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+              - paginate
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TransactionRule"
+              paginate:
+                $ref: "#/components/schemas/OffsetPagination"
+            additionalProperties: false
+    TransactionRuleRunResponse:
+      description: Preview veya backfill çalışması.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/TransactionRuleRun"
+            additionalProperties: false
+    TransactionRuleRunListResponse:
+      description: Preview ve backfill çalışmaları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TransactionRuleRun"
+            additionalProperties: false
+    BankScheduleResponse:
+      description: Banka sorgu zamanlaması.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankSchedule"
+            additionalProperties: false
+    BankScheduleListResponse:
+      description: Sayfalanmış banka sorgu zamanlamaları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+              - paginate
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankSchedule"
+              paginate:
+                $ref: "#/components/schemas/OffsetPagination"
+            additionalProperties: false
+    DashboardCatalogResponse:
+      description: Dashboard sorgu DSL kataloğu.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/DashboardCatalog"
+            additionalProperties: false
+    DashboardQueryResponse:
+      description: Dashboard sorgu sonucu.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/DashboardQueryResult"
+            additionalProperties: false
+    BankRequestLogResponse:
+      description: Maskelenmiş connector log kaydı.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/BankRequestLog"
+            additionalProperties: false
+    BankRequestLogListResponse:
+      description: Sayfalanmış connector logları.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+              - paginate
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankRequestLog"
+              paginate:
+                $ref: "#/components/schemas/OffsetPagination"
+            additionalProperties: false
+    DeleteResultResponse:
+      description: Kaynak silindi.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                $ref: "#/components/schemas/DeleteResult"
+            additionalProperties: false
   schemas:
-    PaymentIntentCreate:
-      type: object
-      required:
-        - externalId
-        - amountMinor
-        - currency
-        - returnUrl
-      properties:
-        externalId:
-          type: string
-          maxLength: 128
-        amountMinor:
-          type: integer
-          minimum: 1
-        currency:
-          type: string
-          minLength: 3
-          maxLength: 3
-        returnUrl:
-          type: string
-          format: uri
-        metadata:
-          type: object
-          additionalProperties: true
-      additionalProperties: false
     AccessPolicy:
       type: object
       properties:
@@ -2144,7 +2398,7 @@ components:
           type: array
           items:
             type: string
-            description: IP address or CIDR notation (IPv4/IPv6), e.g. 203.0.113.10 or 203.0.113.0/24
+            description: "IP adresi veya CIDR gösterimi (IPv4/IPv6); örnek: 203.0.113.10 veya 203.0.113.0/24."
     AccessPolicyTime:
       type: object
       properties:
@@ -2172,7 +2426,7 @@ components:
             type: integer
             minimum: 0
             maximum: 6
-          description: Weekday indexes, 0 Sunday ... 6 Saturday
+          description: Haftanın gün indeksleri; 0 Pazar ... 6 Cumartesi.
         startTime:
           type: string
           example: 09:00
@@ -2190,9 +2444,9 @@ components:
           minProperties: 1
           maxProperties: 100
           additionalProperties: true
-          description: Bank-specific provider credential payload encrypted at rest with AES-256-GCM. New
-            clients must send startDate and endDate in BankSyncRequest instead; legacy stored dates
-            are used only by manual sync and are ignored by schedules.
+          description: AES-256-GCM ile şifrelenerek saklanan bankaya özel provider credential verisi. Yeni
+            istemciler startDate ve endDate alanlarını BankSyncRequest içinde göndermelidir; eski
+            saklanan tarihler yalnız manuel sync için kullanılır ve zamanlamalarda yok sayılır.
     BankSyncRequest:
       type: object
       additionalProperties: false
@@ -2204,12 +2458,12 @@ components:
           type: string
           format: date
           pattern: ^\d{4}-\d{2}-\d{2}$
-          description: Optional inclusive provider query start date.
+          description: Provider sorgusunun opsiyonel ve dahil başlangıç tarihi.
         endDate:
           type: string
           format: date
           pattern: ^\d{4}-\d{2}-\d{2}$
-          description: Optional inclusive provider query end date; must not precede startDate.
+          description: Provider sorgusunun opsiyonel ve dahil bitiş tarihi; startDate değerinden önce olamaz.
     BankAccountCreate:
       type: object
       required:
@@ -2217,7 +2471,7 @@ components:
         - title
       example:
         bankCode: akbank
-        title: Ana tahsilat hesabı
+        title: Mavi Rota ana tahsilat hesabı
         environment: production
       properties:
         bankCode:
@@ -2230,8 +2484,8 @@ components:
             - demo
             - production
           default: production
-          description: Immutable connection mode. Demo connections accept only server-constrained demo
-            credentials.
+          description: Değiştirilemez bağlantı modu. Demo bağlantıları yalnız server tarafından
+            sınırlandırılmış demo credential değerlerini kabul eder.
     BankAccountUpdate:
       type: object
       properties:
@@ -2239,90 +2493,8 @@ components:
           type: string
         status:
           type: boolean
-          description: Deactivating a connection pauses its active query schedules. Reactivation resumes only
-            schedules paused for that connection.
-    TransactionCreate:
-      type: object
-      required:
-        - version
-        - providerStamp
-        - idNo
-        - findAI
-        - incoming
-        - amount
-        - balance
-        - bankCode
-      example:
-        version: "1"
-        providerStamp: DEMO-20260715-0001
-        idNo: "11111111111"
-        findAI: false
-        incoming: true
-        amount: 1250.5
-        balance: 28750.5
-        bankCode: demo
-      properties:
-        accountId:
-          type:
-            - string
-            - "null"
-        subAccountKey:
-          type:
-            - string
-            - "null"
-        version:
-          type: string
-        providerStamp:
-          type: string
-          description: Immutable provider idempotency key, including the bank-specific prefix.
-        stamp:
-          type: string
-          format: date-time
-          deprecated: true
-          description: Legacy fetch timestamp; use fetchedAt for new records.
-        transactionDate:
-          type:
-            - string
-            - "null"
-          format: date-time
-        fetchedAt:
-          type:
-            - string
-            - "null"
-          format: date-time
-        idNo:
-          type: string
-        findAI:
-          type: boolean
-        incoming:
-          type: boolean
-        amount:
-          type: number
-        balance:
-          type: number
-        bankCode:
-          type: string
-    TransactionUpdate:
-      type: object
-      properties:
-        transactionDate:
-          type:
-            - string
-            - "null"
-          format: date-time
-        fetchedAt:
-          type:
-            - string
-            - "null"
-          format: date-time
-        description:
-          type:
-            - string
-            - "null"
-        findAI:
-          type: boolean
-        status:
-          type: boolean
+          description: Bağlantıyı pasifleştirmek aktif sorgu zamanlamalarını duraklatır. Yeniden etkinleştirme
+            yalnız bu bağlantı nedeniyle duraklatılmış zamanlamaları başlatır.
     ExternalReference:
       type: object
       required:
@@ -2752,7 +2924,7 @@ components:
         - email
         - password
       example:
-        email: developer@example.com
+        email: api@mavi-rota.example
         password: example-password
       properties:
         email:
@@ -2803,3 +2975,1285 @@ components:
           type: string
           format: password
           minLength: 10
+    OffsetPagination:
+      type: object
+      required:
+        - total
+        - size
+        - page
+        - totalPage
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 250
+        page:
+          type: integer
+          minimum: 1
+        totalPage:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    CursorPageInfo:
+      type: object
+      required:
+        - pageSize
+        - hasNextPage
+        - nextCursor
+        - sortBy
+        - direction
+      properties:
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        hasNextPage:
+          type: boolean
+        nextCursor:
+          type:
+            - string
+            - "null"
+          description: Sonraki sayfa için opak cursor; son sayfada null.
+        sortBy:
+          type: string
+          enum:
+            - transactionDate
+            - fetchedAt
+            - amount
+            - balance
+        direction:
+          type: string
+          enum:
+            - asc
+            - desc
+      additionalProperties: false
+    BankSyncResultSummary:
+      type: object
+      properties:
+        fetched:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        inserted:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        duplicates:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+      additionalProperties: false
+    BankSyncHealth:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - never
+            - running
+            - healthy
+            - error
+        lastAttemptAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastSuccessAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastErrorAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastErrorCode:
+          type:
+            - string
+            - "null"
+        lastErrorMessage:
+          type:
+            - string
+            - "null"
+        lastDurationMs:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        lastTriggerType:
+          type:
+            - string
+            - "null"
+          enum:
+            - manual
+            - cron
+            - retry
+            - null
+        lastResult:
+          $ref: "#/components/schemas/BankSyncResultSummary"
+      additionalProperties: false
+    BankSubAccount:
+      type: object
+      required:
+        - subAccountKey
+        - bankCode
+        - currency
+        - balance
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        subAccountKey:
+          type: string
+          readOnly: true
+          description: Provider hesabından üretilen kararlı alt hesap kimliği.
+        providerAccountId:
+          type:
+            - string
+            - "null"
+        bankCode:
+          type:
+            - string
+            - "null"
+        customerNo:
+          type:
+            - string
+            - "null"
+        accountNo:
+          type:
+            - string
+            - "null"
+        iban:
+          type:
+            - string
+            - "null"
+        accountType:
+          type:
+            - string
+            - "null"
+        accountName:
+          type:
+            - string
+            - "null"
+        branchId: {}
+        branchName:
+          type:
+            - string
+            - "null"
+        currency:
+          type: string
+          example: TRY
+        balance:
+          type: number
+        blockedBalance:
+          type: number
+        availableBalance:
+          type: number
+        openingDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastTransactionDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      additionalProperties: false
+    BankAccount:
+      type: object
+      required:
+        - id
+        - companies
+        - status
+        - bankCode
+        - environment
+        - subAccounts
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type: string
+          description: Bağlantının ait olduğu firma kimliği.
+        status:
+          type: boolean
+        bankCode:
+          type: string
+          example: akbank
+        environment:
+          type: string
+          enum:
+            - demo
+            - production
+        title:
+          type:
+            - string
+            - "null"
+          example: Ana Akbank Bağlantısı
+        lastProviderSetupAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastProviderSyncAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        syncHealth:
+          $ref: "#/components/schemas/BankSyncHealth"
+        subAccounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/BankSubAccount"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      additionalProperties: false
+    ProviderVariableField:
+      type: object
+      required:
+        - name
+        - type
+        - required
+        - purpose
+        - sensitive
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - string
+            - number
+            - boolean
+            - date
+        required:
+          type: boolean
+        purpose:
+          type: string
+          enum:
+            - credential
+            - query
+        sensitive:
+          type: boolean
+        format:
+          type: string
+        example: {}
+      additionalProperties: false
+    ProviderVariables:
+      type: object
+      required:
+        - bankCode
+        - fields
+      properties:
+        bankCode:
+          type: string
+          example: akbank
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProviderVariableField"
+      additionalProperties: false
+    BankCredentialStatus:
+      type: object
+      required:
+        - configured
+      properties:
+        configured:
+          type: boolean
+        keyId:
+          type: string
+          readOnly: true
+        algorithm:
+          type: string
+          enum:
+            - aes-256-gcm
+          readOnly: true
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          readOnly: true
+        rotatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+    BankSetupResult:
+      type: object
+      required:
+        - accountId
+        - bankCode
+        - accounts
+        - accountCount
+      properties:
+        accountId:
+          type: string
+          description: MongoDB kaynak kimliği.
+        bankCode:
+          type: string
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/BankSubAccount"
+        accountCount:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    BankSyncResult:
+      type: object
+      required:
+        - accountId
+        - bankCode
+        - fetched
+        - inserted
+        - duplicates
+        - accountCount
+        - accountUpdated
+        - fetchedAt
+      properties:
+        accountId:
+          type: string
+          description: MongoDB kaynak kimliği.
+        bankCode:
+          type: string
+        fetched:
+          type: integer
+          minimum: 0
+        inserted:
+          type: integer
+          minimum: 0
+        duplicates:
+          type: integer
+          minimum: 0
+        accountCount:
+          type: integer
+          minimum: 0
+        accountUpdated:
+          type: boolean
+        fetchedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    BankConnectionHealth:
+      type: object
+      required:
+        - accountId
+        - bankCode
+        - credentialConfigured
+        - sync
+      properties:
+        accountId:
+          type: string
+        bankCode:
+          type: string
+        credentialConfigured:
+          type: boolean
+        lastProviderSetupAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastProviderSyncAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        sync:
+          $ref: "#/components/schemas/BankSyncHealth"
+        schedule:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: "null"
+        lastAttempt:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: "null"
+      additionalProperties: false
+    TransactionAssignmentSummary:
+      type: object
+      required:
+        - referenceKeys
+        - tags
+        - count
+      properties:
+        referenceKeys:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        count:
+          type: integer
+          minimum: 0
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      additionalProperties: false
+    TransactionAutomation:
+      type: object
+      required:
+        - status
+        - attempts
+      properties:
+        status:
+          type: string
+          enum:
+            - legacy
+            - pending
+            - processing
+            - retry
+            - completed
+            - dead
+        attempts:
+          type: integer
+          minimum: 0
+        nextAttemptAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastAttemptAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastEvaluatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastError:
+          type:
+            - string
+            - "null"
+        lockOwner:
+          type:
+            - string
+            - "null"
+        lockUntil:
+          type:
+            - string
+            - "null"
+          format: date-time
+      additionalProperties: false
+    BankTransaction:
+      type: object
+      description: Provider senkronizasyonuyla oluşan, public API üzerinden değiştirilemeyen banka hareketi.
+      required:
+        - id
+        - companies
+        - status
+        - version
+        - providerStamp
+        - idNo
+        - findAI
+        - incoming
+        - amount
+        - balance
+        - bankCode
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type: string
+          description: Hareketin ait olduğu firma kimliği.
+        accountId:
+          type:
+            - string
+            - "null"
+        subAccountKey:
+          type:
+            - string
+            - "null"
+        status:
+          type: boolean
+        version:
+          type: string
+        providerStamp:
+          type: string
+          readOnly: true
+          description: Tenant ve banka kapsamında idempotency sağlayan provider kimliği.
+        stamp:
+          type:
+            - string
+            - "null"
+          format: date-time
+          deprecated: true
+        transactionDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        fetchedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        code:
+          type:
+            - string
+            - "null"
+        idNo:
+          type: string
+        findAI:
+          type: boolean
+        nameSurname:
+          type:
+            - string
+            - "null"
+        iban:
+          type:
+            - string
+            - "null"
+        incoming:
+          type: boolean
+        amount:
+          type: number
+        balance:
+          type: number
+        description:
+          type:
+            - string
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+          example: TRY
+        bankCode:
+          type: string
+          example: akbank
+        assignmentSummary:
+          $ref: "#/components/schemas/TransactionAssignmentSummary"
+        automation:
+          $ref: "#/components/schemas/TransactionAutomation"
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionAssignment"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      additionalProperties: false
+    TransactionAssignment:
+      type: object
+      required:
+        - id
+        - companies
+        - transactionId
+        - origin
+        - originId
+        - reference
+        - tags
+        - status
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type: string
+          description: MongoDB kaynak kimliği.
+        transactionId:
+          type: string
+          description: MongoDB kaynak kimliği.
+        origin:
+          type: string
+          enum:
+            - rule
+            - manual
+        originId:
+          type: string
+        ruleId:
+          type:
+            - string
+            - "null"
+        ruleVersion:
+          type:
+            - integer
+            - "null"
+        reference:
+          $ref: "#/components/schemas/ExternalReference"
+        referenceKey:
+          type: string
+          readOnly: true
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+            - active
+            - revoked
+        matchedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        revokedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        revokedReason:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        ruleSnapshotHash:
+          type:
+            - string
+            - "null"
+        createdBy:
+          type:
+            - string
+            - "null"
+        updatedBy:
+          type:
+            - string
+            - "null"
+      additionalProperties: false
+    TransactionRule:
+      type: object
+      required:
+        - id
+        - companies
+        - name
+        - status
+        - version
+        - conditions
+        - actions
+        - referenceKey
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type: string
+          description: MongoDB kaynak kimliği.
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+            - archived
+        version:
+          type: integer
+          minimum: 1
+        snapshotHash:
+          type: string
+          readOnly: true
+        effectiveFrom:
+          type: string
+          format: date-time
+        conditions:
+          $ref: "#/components/schemas/TransactionRuleConditionGroup"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionRuleAction"
+        referenceKey:
+          type: string
+          readOnly: true
+        targetSource:
+          type: string
+        targetEntityType:
+          type: string
+        targetExternalId:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdBy:
+          type:
+            - string
+            - "null"
+        updatedBy:
+          type:
+            - string
+            - "null"
+      additionalProperties: false
+    TransactionRuleRun:
+      type: object
+      required:
+        - id
+        - companies
+        - ruleId
+        - ruleVersion
+        - type
+        - status
+        - scope
+        - candidateCount
+        - matchedCount
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type: string
+          description: MongoDB kaynak kimliği.
+        ruleId:
+          type: string
+          description: MongoDB kaynak kimliği.
+        ruleVersion:
+          type: integer
+          minimum: 1
+        ruleSnapshotHash:
+          type: string
+        type:
+          type: string
+          enum:
+            - preview
+            - backfill
+        status:
+          type: string
+          enum:
+            - pending
+            - running
+            - completed
+            - retry
+            - dead
+            - canceled
+        scope:
+          $ref: "#/components/schemas/TransactionRuleRunScope"
+        previewRunId:
+          type:
+            - string
+            - "null"
+        candidateCount:
+          type: integer
+          minimum: 0
+        matchedCount:
+          type: integer
+          minimum: 0
+        revokedCount:
+          type: integer
+          minimum: 0
+        sampleTransactionIds:
+          type: array
+          items:
+            type: string
+            description: MongoDB kaynak kimliği.
+        attempts:
+          type: integer
+          minimum: 0
+        failureCount:
+          type: integer
+          minimum: 0
+        lastError:
+          type:
+            - string
+            - "null"
+        startedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        scopeHash:
+          type: string
+        snapshotMaxId:
+          type:
+            - string
+            - "null"
+        cursorId:
+          type:
+            - string
+            - "null"
+        nextAttemptAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lockOwner:
+          type:
+            - string
+            - "null"
+        lockUntil:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdBy:
+          type:
+            - string
+            - "null"
+      additionalProperties: false
+    BankSchedule:
+      type: object
+      required:
+        - id
+        - companies
+        - accountId
+        - status
+        - bankCode
+        - mode
+        - timezone
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type: string
+          description: MongoDB kaynak kimliği.
+        accountId:
+          type: string
+          description: MongoDB kaynak kimliği.
+        status:
+          type: boolean
+        pausedByAccount:
+          type: boolean
+        bankCode:
+          type: string
+        mode:
+          type: string
+          enum:
+            - interval
+            - windowed
+        timezone:
+          type: string
+          example: Europe/Istanbul
+        intervalMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        windowRules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleWindow"
+        jitterSeconds:
+          type: integer
+          minimum: 0
+          maximum: 300
+        nextRunAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastRunAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastSuccessAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastErrorAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastError:
+          type:
+            - string
+            - "null"
+        lastDurationMs:
+          type:
+            - integer
+            - "null"
+        lastResult:
+          $ref: "#/components/schemas/BankSyncResultSummary"
+        consecutiveFailures:
+          type: integer
+          minimum: 0
+        attemptCount:
+          type: integer
+          minimum: 0
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lockedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lockUntil:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lockOwner:
+          type:
+            - string
+            - "null"
+      additionalProperties: false
+    DashboardCatalog:
+      type: object
+      required:
+        - groups
+        - metrics
+        - filters
+        - sortDirections
+        - presets
+        - limits
+      properties:
+        groups:
+          type: array
+          items:
+            type: string
+        metrics:
+          type: array
+          items:
+            type: string
+        filters:
+          type: array
+          items:
+            type: string
+        sortDirections:
+          type: array
+          items:
+            type: string
+            enum:
+              - asc
+              - desc
+        presets:
+          type: array
+          items:
+            type: string
+        limits:
+          type: object
+          required:
+            - default
+            - max
+          properties:
+            default:
+              type: integer
+            max:
+              type: integer
+          additionalProperties: false
+      additionalProperties: false
+    DashboardQueryResult:
+      type: object
+      required:
+        - rows
+        - totals
+        - meta
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        totals:
+          type: object
+          additionalProperties:
+            type: number
+        meta:
+          type: object
+          required:
+            - queryHash
+            - cacheHit
+            - executionMs
+            - timezone
+            - range
+          properties:
+            queryHash:
+              type: string
+            cacheHit:
+              type: boolean
+            executionMs:
+              type: integer
+              minimum: 0
+            timezone:
+              type: string
+            range:
+              type: object
+              properties:
+                from:
+                  type: string
+                  format: date-time
+                to:
+                  type: string
+                  format: date-time
+          additionalProperties: false
+      additionalProperties: false
+    UsageMetric:
+      type: object
+      required:
+        - metric
+        - scope
+        - used
+        - limit
+        - remaining
+        - isUnlimited
+        - source
+      properties:
+        metric:
+          type: string
+        scope:
+          type: string
+        bankCode:
+          type:
+            - string
+            - "null"
+        used:
+          type: integer
+          minimum: 0
+        limit:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        remaining:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        isUnlimited:
+          type: boolean
+        source:
+          type: string
+      additionalProperties: false
+    BankUsageSummary:
+      type: object
+      required:
+        - enforced
+        - metrics
+      properties:
+        enforced:
+          type: boolean
+        product:
+          type: object
+          additionalProperties: true
+        plan:
+          type: object
+          additionalProperties: true
+        subscription:
+          type: object
+          additionalProperties: true
+        period:
+          type: object
+          additionalProperties: true
+        metrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/UsageMetric"
+      additionalProperties: false
+    BankRequestLog:
+      type: object
+      required:
+        - id
+        - bankCode
+        - triggerType
+        - request
+        - response
+        - isSuccess
+      properties:
+        id:
+          type: string
+          description: MongoDB kaynak kimliği.
+        companies:
+          type:
+            - string
+            - "null"
+        accountId:
+          type:
+            - string
+            - "null"
+        scheduleId:
+          type:
+            - string
+            - "null"
+        bankCode:
+          type: string
+        provider:
+          type:
+            - string
+            - "null"
+        triggerType:
+          type: string
+          enum:
+            - cron
+            - manual
+            - retry
+            - system
+        requestId:
+          type:
+            - string
+            - "null"
+        correlationId:
+          type:
+            - string
+            - "null"
+        request:
+          type: object
+          properties:
+            method:
+              type: string
+            url:
+              type:
+                - string
+                - "null"
+            path:
+              type:
+                - string
+                - "null"
+            headers:
+              type: object
+              additionalProperties: true
+              description: Hassas değerleri maskelenmiş header alanları.
+            query:
+              type: object
+              additionalProperties: true
+            body: {}
+            timeoutMs:
+              type:
+                - integer
+                - "null"
+          additionalProperties: false
+        response:
+          type: object
+          properties:
+            statusCode:
+              type:
+                - integer
+                - "null"
+            headers:
+              type: object
+              additionalProperties: true
+            body: {}
+            durationMs:
+              type:
+                - integer
+                - "null"
+          additionalProperties: false
+        isSuccess:
+          type: boolean
+        error:
+          type: object
+          properties:
+            code:
+              type:
+                - string
+                - "null"
+            message:
+              type:
+                - string
+                - "null"
+            meta: {}
+          additionalProperties: false
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      additionalProperties: false
+    DeleteResult:
+      type: object
+      required:
+        - deleted
+      properties:
+        deleted:
+          type: boolean
+          const: true
+      additionalProperties: false

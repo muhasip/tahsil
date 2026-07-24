@@ -1,16 +1,83 @@
 ---
 title: Otomasyon kuralları ve atamalar
-description: Hareket eşleştirme, önizleme, backfill ve manuel atama akışları.
+description: Hareket eşleştirmesini önizleyin, güvenle geriye uygulayın ve manuel kararları koruyun.
 ---
 
-Kurallar banka hareketlerini müşterinin ERP, CRM, muhasebe veya tahsilat sistemindeki harici kayıtlara bağlar. Tahsil hedef kaydın sahibi değildir; yalnız `source + entityType + externalId` referansını saklar.
+Kurallar banka hareketlerini ERP, CRM veya muhasebe sisteminizdeki harici
+kayıtlara bağlar. Tahsil hedef kaydın verisini kopyalamaz; yalnız
+`source + entityType + externalId` referansını ve etiketleri saklar.
+
+Mavi Rota senaryosunda açıklamasında `INV-2026-1042` bulunan gelen Akbank
+hareketini ERP faturasıyla eşleştiriyoruz:
+
+```json
+{
+  "name": "Mavi Rota fatura 1042 eşleştirmesi",
+  "description": "Akbank açıklamasındaki fatura numarasını ERP kaydına bağlar.",
+  "status": "active",
+  "conditions": {
+    "all": [
+      {
+        "field": "bankCode",
+        "operator": "eq",
+        "value": "akbank"
+      },
+      {
+        "field": "incoming",
+        "operator": "eq",
+        "value": true
+      },
+      {
+        "field": "description",
+        "operator": "contains",
+        "value": "INV-2026-1042"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "type": "attach_reference",
+      "reference": {
+        "source": "mavi-rota-erp",
+        "entityType": "invoice",
+        "externalId": "INV-2026-1042",
+        "label": "Temmuz hizmet faturası"
+      }
+    },
+    {
+      "type": "add_tags",
+      "values": ["otomatik-tahsilat", "temmuz-2026"]
+    }
+  ]
+}
+```
 
 ## Güvenli devreye alma
 
-1. Kuralı oluşturun veya optimistic version ile güncelleyin.
-2. `preview-runs` ile geçmiş veride salt-okunur önizleme başlatın.
-3. Örnek eşleşmeleri ve aday sayısını kontrol edin.
-4. Yalnız güncel ve tamamlanmış preview üzerinden `backfill-runs` başlatın.
-5. Run ilerlemesini `/banks/transaction-rule-runs/{id}` üzerinden izleyin.
+1. `POST /banks/transaction-rules` ile kuralı oluşturun.
+2. `POST /banks/transaction-rules/{id}/preview-runs` ile geçmiş veri üzerinde
+   salt okunur önizleme başlatın.
+3. `GET /banks/transaction-rule-runs/{id}` ile aday ve örnek sonuçları
+   inceleyin.
+4. Yalnız tamamlanmış ve güncel preview kimliğini
+   `POST /banks/transaction-rules/{id}/backfill-runs` çağrısına verin.
+5. Run durumunu izleyin; başarısız run'ı retry edin veya çalışan run'ı iptal
+   edin.
 
-Manuel atamalar otomatik kural güncellemelerinden korunur. Backfill, retry ve cancel gerçek production verisini etkileyebileceği için canlı konsolda yazılı onay ister.
+```bash
+curl --request POST \
+  --url https://api.tahsil.dev/banks/transaction-rules/66b0f09a8f10000000000401/preview-runs \
+  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-company-id: 66b0f09a8f10000000000001" \
+  --header "content-type: application/json" \
+  --data '{"scope":{"from":"2026-07-01T00:00:00.000Z","to":"2026-07-15T23:59:59.999Z","accountIds":["66b0f09a8f10000000000101"],"bankCodes":["akbank"]}}'
+```
+
+Preview ve backfill asenkron başlar; başarılı başlangıç `202` ve
+`status: true` döndürür. Kural güncellemelerinde cevapta gördüğünüz `version`
+değerini gönderin. Eski sürümle yapılan yazma çakışma olarak reddedilir.
+
+<Note>
+  Manuel atamalar otomatik kural yazımlarından korunur. Bir istisna kararı
+  verdiğinizde hareketi değiştirmek yerine atama endpointlerini kullanın.
+</Note>

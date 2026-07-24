@@ -20,7 +20,7 @@ Yetkisiz firma seçimi `403`, write çağrısında `x-company-id` eksikliği `40
 curl --request POST \
   --url https://api.tahsil.dev/banks/accounts \
   --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
-  --header "x-company-id: $TAHSIL_COMPANY_ID" \
+  --header "x-company-id: 66b0f09a8f10000000000001" \
   --header 'content-type: application/json' \
-  --data '{"bankCode":"akbank","title":"Ana tahsilat hesabı"}'
+  --data '{"bankCode":"akbank","title":"Mavi Rota ana tahsilat hesabı","environment":"production"}'
 ```

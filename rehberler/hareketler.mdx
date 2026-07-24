@@ -1,25 +1,174 @@
 ---
 title: Banka hareketleri
-description: Hareket listeleme, detay, filtreler ve güvenli dışa aktarma.
+description: Provider kaynaklı, değiştirilemez banka hareketlerini listeleyin, filtreleyin ve kendi kayıtlarınıza atayın.
 ---
 
-`GET /banks/transactions` hareketleri firma kapsamı içinde listeler. Büyük ve değişen veri kümelerinde `pagination=cursor`, klasik ekranlarda offset sayfalama kullanılabilir.
+`GET /banks/transactions`, yetkili firma kapsamındaki banka hareketlerini
+okur. Hareketler yalnız banka senkronizasyonuyla oluşur. Public API'de hareket
+oluşturma, güncelleme veya silme sözleşmesi yoktur.
 
-Başlıca filtreler:
+Bu rehberde Mavi Rota Teknoloji A.Ş. firmasının
+`txn-akbank-202607150001` kimlikli 42.750,50 TRY gelen havalesini
+`invoice/INV-2026-1042` kaydıyla eşleştireceğiz.
 
-- `bankCode`, `accountId`, `subAccountKey`, `currency`
-- `incoming`, tutar aralığı ve tarih aralığı
-- açıklama, IBAN, ad-soyad ve kimlik/vergi numarası araması
-- harici referans ve etiket filtreleri
+## Hareketleri filtreleyin
+
+| Parametre | Açıklama |
+| --- | --- |
+| `accountId` | Banka bağlantısı kimliği |
+| `subAccountKey` | Setup sonucundaki kararlı alt hesap anahtarı |
+| `bankCode` | Virgülle ayrılmış banka kodları |
+| `currency` | Virgülle ayrılmış para birimleri |
+| `incoming`, `status` | Yön ve aktiflik filtresi |
+| `idNo`, `iban` | Tam kimlik/vergi numarası veya IBAN |
+| `minAmount`, `maxAmount` | Dahil alt ve üst tutar |
+| `from`, `to` | Dahil tarih aralığı |
+| `dateField` | `transactionDate` veya `fetchedAt` |
+| `q` | Açıklama, ad-soyad ve `providerStamp` içinde arama |
+| `referenceSource`, `referenceType`, `referenceId` | Birlikte kullanılan harici referans |
+| `tag` | Aktif atama etiketi |
+| `automationStatus` | Otomasyon işleme durumu |
+| `includeAssignments` | Aktif atamaları hareketle birlikte döndürür |
+| `sortBy`, `direction` | Sıralama alanı ve yönü |
+| `pagination`, `page`, `pageSize`, `cursor` | Offset veya cursor sayfalama |
+
+`referenceSource`, `referenceType` ve `referenceId` birlikte gönderilmelidir.
+`minAmount`, `maxAmount` değerinden; `from`, `to` tarihinden büyük olamaz.
 
 ```bash
 curl --get https://api.tahsil.dev/banks/transactions \
   --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
-  --header "x-company-id: $TAHSIL_COMPANY_ID" \
-  --data-urlencode 'pagination=cursor' \
-  --data-urlencode 'bankCode=akbank' \
-  --data-urlencode 'currency=TRY' \
-  --data-urlencode 'limit=50'
+  --header "x-company-id: 66b0f09a8f10000000000001" \
+  --data-urlencode "accountId=66b0f09a8f10000000000101" \
+  --data-urlencode "bankCode=akbank" \
+  --data-urlencode "currency=TRY" \
+  --data-urlencode "incoming=true" \
+  --data-urlencode "minAmount=40000" \
+  --data-urlencode "from=2026-07-01T00:00:00.000Z" \
+  --data-urlencode "to=2026-07-15T23:59:59.999Z" \
+  --data-urlencode "dateField=transactionDate" \
+  --data-urlencode "q=INV-2026-1042" \
+  --data-urlencode "includeAssignments=true" \
+  --data-urlencode "sortBy=transactionDate" \
+  --data-urlencode "direction=desc" \
+  --data-urlencode "page=1" \
+  --data-urlencode "pageSize=25"
 ```
 
-CSV çıktısı aynı allowlist filtrelerini `GET /banks/transactions/export` üzerinden uygular. Satır sınırı aşıldığında `413` döner.
+```json
+{
+  "status": true,
+  "result": [
+    {
+      "id": "66b0f09a8f10000000000501",
+      "accountId": "66b0f09a8f10000000000101",
+      "subAccountKey": "sub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "providerStamp": "txn-akbank-202607150001",
+      "transactionDate": "2026-07-15T10:24:18.000Z",
+      "fetchedAt": "2026-07-15T10:25:02.000Z",
+      "bankCode": "akbank",
+      "currency": "TRY",
+      "incoming": true,
+      "amount": 42750.5,
+      "balance": 318420.75,
+      "idNo": "1111111111",
+      "iban": "TR120006200000000000000001",
+      "nameSurname": "Mavi Rota Müşterisi",
+      "description": "INV-2026-1042 hizmet bedeli",
+      "assignments": []
+    }
+  ],
+  "paginate": {
+    "total": 1,
+    "size": 25,
+    "page": 1,
+    "totalPage": 1
+  }
+}
+```
+
+## Detayı okuyun
+
+```javascript
+const transactionId = '66b0f09a8f10000000000501';
+const response = await fetch(
+  `https://api.tahsil.dev/banks/transactions/${transactionId}`,
+  {
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      'x-company-id': '66b0f09a8f10000000000001',
+    },
+  },
+);
+
+const payload = await response.json();
+if (!response.ok || payload.status !== true) {
+  throw new Error(payload.code ?? `HTTP_${response.status}`);
+}
+console.log(payload.result.providerStamp, payload.result.assignments);
+```
+
+## Manuel referans ve etiket ekleyin
+
+Hareketin finansal alanlarını değiştirmeden, kendi sisteminizdeki bir kaydı
+`POST /banks/transactions/{id}/assignments` ile bağlayabilirsiniz. Bu işlem
+`admin` veya `operator` rolü ve `x-company-id` ister.
+
+```php
+<?php
+$transactionId = '66b0f09a8f10000000000501';
+$body = [
+    'reference' => [
+        'source' => 'mavi-rota-erp',
+        'entityType' => 'invoice',
+        'externalId' => 'INV-2026-1042',
+        'label' => 'Temmuz hizmet faturası',
+    ],
+    'tags' => ['otomatik-tahsilat', 'temmuz-2026'],
+];
+
+$curl = curl_init(
+    "https://api.tahsil.dev/banks/transactions/$transactionId/assignments"
+);
+curl_setopt_array($curl, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+        'authorization: Bearer ' . getenv('TAHSIL_ACCESS_TOKEN'),
+        'x-company-id: 66b0f09a8f10000000000001',
+        'content-type: application/json',
+    ],
+    CURLOPT_POSTFIELDS => json_encode($body, JSON_THROW_ON_ERROR),
+]);
+
+$responseBody = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+curl_close($curl);
+$payload = json_decode($responseBody, true, 512, JSON_THROW_ON_ERROR);
+
+if ($status >= 400 || ($payload['status'] ?? false) !== true) {
+    throw new RuntimeException($payload['code'] ?? "HTTP_$status");
+}
+```
+
+Manuel atamalar kuralların otomatik yazımlarından korunur. Atamayı güncellemek
+veya kaldırmak için atama kimlikli endpointleri kullanın; hareket kaydı olduğu
+gibi kalır.
+
+## Sorgu hatalarını yönetin
+
+```json
+{
+  "status": false,
+  "code": "TRANSACTION_AMOUNT_RANGE_INVALID",
+  "message": "minAmount, maxAmount değerinden büyük olamaz."
+}
+```
+
+| HTTP | Kod | Yapılacak işlem |
+| --- | --- | --- |
+| `400` | `TRANSACTION_AMOUNT_RANGE_INVALID` | Tutar sınırlarını düzeltin |
+| `400` | `TRANSACTION_DATE_RANGE_INVALID` | Tarih sınırlarını düzeltin |
+| `400` | `TRANSACTION_CURSOR_PAGE_SIZE_INVALID` | Cursor `pageSize` değerini en fazla 100 yapın |
+| `405` | `TRANSACTION_WRITE_NOT_ALLOWED` | Hareket yerine atama veya kural endpointini kullanın |
+| `413` | `EXPORT_ROW_LIMIT_EXCEEDED` | Filtre veya tarih aralığını daraltın |
