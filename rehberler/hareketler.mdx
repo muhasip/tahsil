@@ -8,7 +8,7 @@ okur. Hareketler yalnız banka senkronizasyonuyla oluşur. Public API'de hareket
 oluşturma, güncelleme veya silme sözleşmesi yoktur.
 
 Bu rehberde Mavi Rota Teknoloji A.Ş. firmasının
-`txn-akbank-202607150001` kimlikli 42.750,50 TRY gelen havalesini
+`txn-aktifbank-202607150001` kimlikli 42.750,50 TRY gelen havalesini
 `invoice/INV-2026-1042` kaydıyla eşleştireceğiz.
 
 ## Hareketleri filtreleyin
@@ -37,10 +37,11 @@ Bu rehberde Mavi Rota Teknoloji A.Ş. firmasının
 
 ```bash
 curl --get https://api.tahsil.dev/banks/transactions \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --data-urlencode "accountId=66b0f09a8f10000000000101" \
-  --data-urlencode "bankCode=akbank" \
+  --data-urlencode "bankCode=aktifbank" \
   --data-urlencode "currency=TRY" \
   --data-urlencode "incoming=true" \
   --data-urlencode "minAmount=40000" \
@@ -63,16 +64,16 @@ curl --get https://api.tahsil.dev/banks/transactions \
       "id": "66b0f09a8f10000000000501",
       "accountId": "66b0f09a8f10000000000101",
       "subAccountKey": "sub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "providerStamp": "txn-akbank-202607150001",
+      "providerStamp": "txn-aktifbank-202607150001",
       "transactionDate": "2026-07-15T10:24:18.000Z",
       "fetchedAt": "2026-07-15T10:25:02.000Z",
-      "bankCode": "akbank",
+      "bankCode": "aktifbank",
       "currency": "TRY",
       "incoming": true,
       "amount": 42750.5,
       "balance": 318420.75,
       "idNo": "1111111111",
-      "iban": "TR120006200000000000000001",
+      "iban": "TR330006100519786457841326",
       "nameSurname": "Mavi Rota Müşterisi",
       "description": "INV-2026-1042 hizmet bedeli",
       "assignments": []
@@ -95,7 +96,8 @@ const response = await fetch(
   `https://api.tahsil.dev/banks/transactions/${transactionId}`,
   {
     headers: {
-      authorization: `Bearer ${accessToken}`,
+      'x-api-key': process.env.TAHSIL_API_KEY,
+      'x-api-secret': process.env.TAHSIL_API_SECRET,
       'x-company-id': '66b0f09a8f10000000000001',
     },
   },
@@ -112,7 +114,7 @@ console.log(payload.result.providerStamp, payload.result.assignments);
 
 Hareketin finansal alanlarını değiştirmeden, kendi sisteminizdeki bir kaydı
 `POST /banks/transactions/{id}/assignments` ile bağlayabilirsiniz. Bu işlem
-`admin` veya `operator` rolü ve `x-company-id` ister.
+`bank:operate` kapsamı ve `x-company-id` ister.
 
 ```php
 <?php
@@ -134,7 +136,8 @@ curl_setopt_array($curl, [
     CURLOPT_POST => true,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
-        'authorization: Bearer ' . getenv('TAHSIL_ACCESS_TOKEN'),
+        'x-api-key: ' . getenv('TAHSIL_API_KEY'),
+        'x-api-secret: ' . getenv('TAHSIL_API_SECRET'),
         'x-company-id: 66b0f09a8f10000000000001',
         'content-type: application/json',
     ],

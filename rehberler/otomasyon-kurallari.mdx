@@ -7,20 +7,20 @@ Kurallar banka hareketlerini ERP, CRM veya muhasebe sisteminizdeki harici
 kayıtlara bağlar. Tahsil hedef kaydın verisini kopyalamaz; yalnız
 `source + entityType + externalId` referansını ve etiketleri saklar.
 
-Mavi Rota senaryosunda açıklamasında `INV-2026-1042` bulunan gelen Akbank
+Mavi Rota senaryosunda açıklamasında `INV-2026-1042` bulunan gelen Aktifbank
 hareketini ERP faturasıyla eşleştiriyoruz:
 
 ```json
 {
   "name": "Mavi Rota fatura 1042 eşleştirmesi",
-  "description": "Akbank açıklamasındaki fatura numarasını ERP kaydına bağlar.",
+  "description": "Aktifbank açıklamasındaki fatura numarasını ERP kaydına bağlar.",
   "status": "active",
   "conditions": {
     "all": [
       {
         "field": "bankCode",
         "operator": "eq",
-        "value": "akbank"
+        "value": "aktifbank"
       },
       {
         "field": "incoming",
@@ -67,10 +67,11 @@ hareketini ERP faturasıyla eşleştiriyoruz:
 ```bash
 curl --request POST \
   --url https://api.tahsil.dev/banks/transaction-rules/66b0f09a8f10000000000401/preview-runs \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --header "content-type: application/json" \
-  --data '{"scope":{"from":"2026-07-01T00:00:00.000Z","to":"2026-07-15T23:59:59.999Z","accountIds":["66b0f09a8f10000000000101"],"bankCodes":["akbank"]}}'
+  --data '{"scope":{"from":"2026-07-01T00:00:00.000Z","to":"2026-07-15T23:59:59.999Z","accountIds":["66b0f09a8f10000000000101"],"bankCodes":["aktifbank"]}}'
 ```
 
 Preview ve backfill asenkron başlar; başarılı başlangıç `202` ve

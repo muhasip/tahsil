@@ -4,23 +4,27 @@ description: "x-company-id ve x-company-ids header kuralları."
 icon: "building"
 ---
 
-Firma kapsamı request body içinden değil, doğrulanmış kimlik ve header'lar üzerinden sunucu tarafından belirlenir.
+Her API credential tek firmaya bağlıdır. Firma kapsamı request body içinden
+değil, doğrulanan credential ve gerektiğinde firma header'ı üzerinden
+belirlenir.
 
 | Senaryo | Header | Davranış |
 | --- | --- | --- |
-| Bearer read, header yok | — | Kullanıcının yetkili olduğu bütün firmalar |
-| Bearer tek firma read | `x-company-id` | Seçili firma |
-| Bearer çoklu firma read | `x-company-ids: id1,id2` | Seçili yetkili firmalar |
-| Her write işlemi | `x-company-id` | Zorunlu tek hedef firma |
-| Profil ve membership | — | Kullanıcının erişebildiği firmaları döndürür |
+| Okuma, firma header'ı yok | — | Credential'ın bağlı olduğu firma |
+| Okuma, tek firma | `x-company-id` | Kimlik credential firmasıyla eşleşmelidir |
+| Okuma, firma listesi | `x-company-ids` | Yalnız credential firmasının tek kimliği kabul edilir |
+| Yazma işlemi | `x-company-id` | Credential firmasıyla eşleşen hedef zorunludur |
 
-Yetkisiz firma seçimi `403`, write çağrısında `x-company-id` eksikliği `400` döndürür.
+Başka bir firma kimliği `403`, yazma çağrısında `x-company-id` eksikliği `400`
+döndürür. Aynı entegrasyon birden fazla firmaya erişecekse her firma için ayrı
+API credential kullanın.
 
 ```bash
 curl --request POST \
   --url https://api.tahsil.dev/banks/accounts \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --header 'content-type: application/json' \
-  --data '{"bankCode":"akbank","title":"Mavi Rota ana tahsilat hesabı","environment":"production"}'
+  --data '{"bankCode":"aktifbank","title":"Mavi Rota tahsilat hesapları","environment":"production"}'
 ```

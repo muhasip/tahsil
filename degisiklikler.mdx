@@ -7,7 +7,16 @@ description: Tahsil Banka API ve developer portalı yayın notları.
 
 - **Değişti:** Public müşteri sözleşmesi banka bağlantısı, credential durumu,
   setup/sync, hareketler, schedule, atama, kural/run, dashboard, kullanım ve
-  connector loglarından oluşan 54 operasyonda sabitlendi.
+  connector loglarından oluşan 48 operasyonda sabitlendi.
+- **Güvenlik:** Health ve readiness dışındaki public operasyonlarda
+  `x-api-key` ile `x-api-secret` aynı istekte zorunlu hale geldi. Kullanıcı
+  oturumu operasyonları public banka sözleşmesinden çıkarıldı.
+- **Eklendi:** Aktifbank, VakıfBank ve Türkiye Finans bağlantılarında tek ortak
+  credential ile 1–10 hedef IBAN tanımlama desteği belgelendi. Setup ve sync
+  cevapları hedef hesapları tek bağlantı altında birleştirir.
+- **Eklendi:** Eksik, geçersiz, tekrar eden veya sınırı aşan hedefler; başarısız
+  hedef sorgusu ve provider stamp çakışması için kararlı hata kodları
+  belgelendi.
 - **Değişti:** Banka hareketleri banka senkronizasyonuyla oluşan
   değiştirilemez finansal kayıtlar olarak tanımlandı. Public hareket oluşturma,
   güncelleme ve silme operasyonları kaldırıldı.
@@ -17,9 +26,9 @@ description: Tahsil Banka API ve developer portalı yayın notları.
 - **Eklendi:** Geçersiz tutar aralığı, geçersiz tarih aralığı, cursor sayfa
   sınırı ve hareket yazma reddi için kararlı hata kodları belgelendi.
 - **Dokümantasyon:** Portal baştan sona banka akışına göre düzenlendi. Bütün
-  örnekler Mavi Rota Teknoloji A.Ş., Akbank bağlantısı ve
-  `txn-akbank-202607150001` hareketinden oluşan tek sentetik senaryoda
-  birleştirildi.
+  örnekler Mavi Rota Teknoloji A.Ş., iki IBAN'lı Aktifbank bağlantısı ve
+  `txn-aktifbank-202607150001` hareketinden oluşan tek sentetik senaryoda
+  birleştirildi; VakıfBank ve Türkiye Finans alan farkları ayrıca gösterildi.
 - **Dokümantasyon:** Navigasyon ve API örnekleri yayınlanan müşteri
   sözleşmesiyle eşitlendi.
 - **Güvenlik:** Public sözleşme dışındaki operasyonların ve banka hareketi
@@ -35,10 +44,10 @@ description: Tahsil Banka API ve developer portalı yayın notları.
 - **Değişti:** Bağlantı silindiğinde şifreli credential ve sorgu zamanlaması
   kaldırılır; daha önce alınmış banka hareketleri ile denetim kayıtları finansal
   geçmiş olarak korunur.
-- **Güvenlik:** Banka bağlantısı oluşturma, güncelleme ve silme işlemleri tenant
-  `admin` veya `operator` rolü gerektirir. Demo ve production credential modları
+- **Güvenlik:** Banka bağlantısı oluşturma, güncelleme ve silme işlemleri
+  bağlantı yönetimi yetkisi gerektirir. Demo ve production credential modları
   birbiri yerine kullanılamaz.
-- **Dokümantasyon:** Bearer oturumu, firma kapsamı, pagination, CSV, dashboard,
-  otomasyon, schedule ve connector log rehberleri yayınlandı.
-- **Platform:** `tahsil.dev`, Tahsil kullanıcı API dokümantasyonunun kanonik
+- **Dokümantasyon:** Kimlik doğrulama, firma kapsamı, pagination, CSV,
+  dashboard, otomasyon, schedule ve connector log rehberleri yayınlandı.
+- **Platform:** `tahsil.dev`, Tahsil Banka API dokümantasyonunun kanonik
   alan adı olarak yayına alındı.

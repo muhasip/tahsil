@@ -5,18 +5,19 @@ description: Banka bağlantısı denemelerini firma kapsamında ve hassas veri i
 
 `GET /logs/bank-request-logs`, setup, manuel sync ve zamanlanmış sorgu
 denemelerini en yeniden eskiye listeler. Loglar correlation kimliği, tetik
-türü, durum, süre ve güvenli hata özetini taşır; credential, cookie ve ham banka
-cevabını içermez.
+türü, durum, süre ve güvenli hata özetini taşır; API secret, banka credential'ı
+ve ham banka cevabını içermez.
 
-Mavi Rota'nın Akbank bağlantısındaki başarısız manuel sync denemelerini bulmak
+Mavi Rota'nın Aktifbank bağlantısındaki başarısız manuel sync denemelerini bulmak
 için:
 
 ```bash
 curl --get https://api.tahsil.dev/logs/bank-request-logs \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --data-urlencode "accountId=66b0f09a8f10000000000101" \
-  --data-urlencode "bankCode=akbank" \
+  --data-urlencode "bankCode=aktifbank" \
   --data-urlencode "triggerType=manual" \
   --data-urlencode "isSuccess=false" \
   --data-urlencode "startDate=2026-07-01T00:00:00.000Z" \
@@ -32,7 +33,7 @@ curl --get https://api.tahsil.dev/logs/bank-request-logs \
     {
       "id": "66b0f09a8f10000000000601",
       "accountId": "66b0f09a8f10000000000101",
-      "bankCode": "akbank",
+      "bankCode": "aktifbank",
       "triggerType": "manual",
       "correlationId": "corr-mavi-rota-20260715-001",
       "isSuccess": false,

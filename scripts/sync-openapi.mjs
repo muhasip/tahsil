@@ -39,14 +39,55 @@ for (const pathItem of Object.values(document.paths)) {
     }
   }
 }
-if (operationCount !== 54) {
-  throw new Error(`Eksik kullanıcı sözleşmesi: yalnız ${operationCount} operasyon bulundu`);
+if (operationCount !== 48) {
+  throw new Error(`Eksik müşteri sözleşmesi: yalnız ${operationCount} operasyon bulundu`);
 }
-if (document.paths?.['/core/companies'] || document.paths?.['/auth/bootstrap']) {
+const authPaths = Object.keys(document.paths).filter((path) => /^\/auth(?:\/|$)/i.test(path));
+if (authPaths.length) {
+  throw new Error(`Kullanıcı oturumu müşteri sözleşmesine sızdı: ${authPaths.join(', ')}`);
+}
+if (document.paths?.['/core/companies']) {
   throw new Error('Private platform operasyonları müşteri sözleşmesine sızdı');
 }
-if (document.components?.securitySchemes?.apiSecretAuth) {
-  throw new Error('Özel entegrasyon credential şeması müşteri sözleşmesine sızdı');
+const securitySchemes = document.components?.securitySchemes ?? {};
+if (!securitySchemes.apiKeyAuth || !securitySchemes.apiSecretAuth) {
+  throw new Error('API key ve API secret güvenlik şemaları birlikte bulunmalıdır');
+}
+if (
+  securitySchemes.apiKeyAuth.type !== 'apiKey' ||
+  securitySchemes.apiKeyAuth.in !== 'header' ||
+  String(securitySchemes.apiKeyAuth.name).toLowerCase() !== 'x-api-key' ||
+  securitySchemes.apiSecretAuth.type !== 'apiKey' ||
+  securitySchemes.apiSecretAuth.in !== 'header' ||
+  String(securitySchemes.apiSecretAuth.name).toLowerCase() !== 'x-api-secret'
+) {
+  throw new Error('API credential güvenlik şemalarının header sözleşmesi hatalı');
+}
+const bearerSchemes = Object.entries(securitySchemes)
+  .filter(
+    ([, scheme]) =>
+      scheme?.type === 'http' && String(scheme?.scheme ?? '').toLowerCase() === 'bearer',
+  )
+  .map(([name]) => name);
+if (bearerSchemes.length) {
+  throw new Error('Bearer güvenlik şeması müşteri sözleşmesine sızdı');
+}
+for (const [path, pathItem] of Object.entries(document.paths)) {
+  for (const method of methods) {
+    const operation = pathItem?.[method];
+    if (!operation || ['/health', '/ready'].includes(path)) continue;
+    const security = operation.security ?? document.security ?? [];
+    const credentialRequirement = security[0];
+    const credentialNames = Object.keys(credentialRequirement ?? {}).sort();
+    const hasOnlyCredentialPair =
+      security.length === 1 &&
+      credentialNames.length === 2 &&
+      credentialNames[0] === 'apiKeyAuth' &&
+      credentialNames[1] === 'apiSecretAuth';
+    if (!hasOnlyCredentialPair) {
+      throw new Error(`API credential çifti eksik: ${method.toUpperCase()} ${path}`);
+    }
+  }
 }
 const paymentPaths = Object.keys(document.paths).filter((path) => /^\/payments(?:\/|$)/i.test(path));
 if (paymentPaths.length) {

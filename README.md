@@ -6,17 +6,18 @@ hareketi API'leri için public Mintlify dokümantasyon reposu.
 - Kanonik yayın: https://tahsil.dev
 - Mintlify yayın adresi: https://tahsil.mintlify.site
 - API: https://api.tahsil.dev
-- Sözleşme: `openapi/openapi.yaml` (54 banka odaklı müşteri operasyonu)
+- Sözleşme: `openapi/openapi.yaml` (48 banka odaklı müşteri operasyonu)
 
 Bu repo yalnız yayınlanan müşteri sözleşmesini ve müşteri rehberlerini içerir.
-Platform yönetimi, sunucudan sunucuya özel entegrasyonlar, provider servis
-ayrıntıları, credential değerleri ve server kaynak kodu bu repoya dahil
-edilmez.
+Platform yönetimi, kullanıcı oturumu, firma üyeliği, API credential yönetimi,
+banka credential değerleri, provider servis ayrıntıları ve server kaynak kodu
+bu repoya dahil edilmez.
 
 Salt okunur müşteri operasyonları ile veri değiştirmeyen
 `POST /banks/dashboard/query`, Mintlify playground'da doğrudan production
-API'ye gönderilebilir. Login ve tüm veri değiştiren çağrılar yalnız
-kopyalanabilir örnek olarak kalır; Mintlify proxy'si kullanılmaz.
+API'ye gönderilebilir. API anahtarı ve secret aynı istekte kullanılmalıdır.
+Veri değiştiren çağrılar yalnız kopyalanabilir örnek olarak kalır; Mintlify
+proxy'si kullanılmaz.
 
 ## Yerel çalışma
 

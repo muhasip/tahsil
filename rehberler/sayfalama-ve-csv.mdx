@@ -13,7 +13,8 @@ Offset modunda `pageSize` en fazla 250'dir. Varsayılan değer 25'tir.
 
 ```bash
 curl --get https://api.tahsil.dev/banks/transactions \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --data-urlencode "pagination=offset" \
   --data-urlencode "page=2" \
@@ -44,7 +45,7 @@ kırpılmaz, `400 TRANSACTION_CURSOR_PAGE_SIZE_INVALID` döner. İlk istekte
 ```javascript
 const query = new URLSearchParams({
   pagination: 'cursor',
-  bankCode: 'akbank',
+  bankCode: 'aktifbank',
   currency: 'TRY',
   sortBy: 'transactionDate',
   direction: 'desc',
@@ -55,7 +56,8 @@ const firstResponse = await fetch(
   `https://api.tahsil.dev/banks/transactions?${query}`,
   {
     headers: {
-      authorization: `Bearer ${accessToken}`,
+      'x-api-key': process.env.TAHSIL_API_KEY,
+      'x-api-secret': process.env.TAHSIL_API_SECRET,
       'x-company-id': '66b0f09a8f10000000000001',
     },
   },
@@ -72,7 +74,8 @@ if (firstPage.pageInfo.hasNextPage) {
     `https://api.tahsil.dev/banks/transactions?${query}`,
     {
       headers: {
-        authorization: `Bearer ${accessToken}`,
+        'x-api-key': process.env.TAHSIL_API_KEY,
+        'x-api-secret': process.env.TAHSIL_API_SECRET,
         'x-company-id': '66b0f09a8f10000000000001',
       },
     },
@@ -88,9 +91,9 @@ if (firstPage.pageInfo.hasNextPage) {
   "result": [
     {
       "id": "66b0f09a8f10000000000501",
-      "providerStamp": "txn-akbank-202607150001",
+      "providerStamp": "txn-aktifbank-202607150001",
       "transactionDate": "2026-07-15T10:24:18.000Z",
-      "bankCode": "akbank",
+      "bankCode": "aktifbank",
       "currency": "TRY",
       "incoming": true,
       "amount": 42750.5
@@ -120,7 +123,7 @@ kapsamını belirlemez.
 <?php
 $query = http_build_query([
     'accountId' => '66b0f09a8f10000000000101',
-    'bankCode' => 'akbank',
+    'bankCode' => 'aktifbank',
     'currency' => 'TRY',
     'incoming' => 'true',
     'from' => '2026-07-01T00:00:00.000Z',
@@ -136,7 +139,8 @@ $curl = curl_init(
 curl_setopt_array($curl, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
-        'authorization: Bearer ' . getenv('TAHSIL_ACCESS_TOKEN'),
+        'x-api-key: ' . getenv('TAHSIL_API_KEY'),
+        'x-api-secret: ' . getenv('TAHSIL_API_SECRET'),
         'x-company-id: 66b0f09a8f10000000000001',
     ],
 ]);

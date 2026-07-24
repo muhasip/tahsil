@@ -5,17 +5,18 @@ description: Banka bağlantısı için periyodik veya çalışma pencereli senkr
 
 Her banka bağlantısı en fazla bir schedule taşır. Schedule, hedefi
 `accountId` ile bulur; `bankCode` sunucu tarafından bağlantıdan alınır. Yazma
-işlemleri `admin` veya `operator` rolü ve `x-company-id` ister.
+işlemleri `bank:operate` kapsamı ve `x-company-id` ister.
 
 ## Periyodik schedule oluşturun
 
-Mavi Rota'nın Akbank bağlantısını 30 dakikada bir, en fazla 45 saniyelik
+Mavi Rota'nın Aktifbank bağlantısını 30 dakikada bir, en fazla 45 saniyelik
 jitter ile çalıştırmak için:
 
 ```bash
 curl --request POST \
   --url https://api.tahsil.dev/banks/account-query-schedules \
-  --header "authorization: Bearer $TAHSIL_ACCESS_TOKEN" \
+  --header "x-api-key: $TAHSIL_API_KEY" \
+  --header "x-api-secret: $TAHSIL_API_SECRET" \
   --header "x-company-id: 66b0f09a8f10000000000001" \
   --header "content-type: application/json" \
   --data '{"accountId":"66b0f09a8f10000000000101","mode":"interval","timezone":"Europe/Istanbul","intervalMinutes":30,"jitterSeconds":45,"status":true}'
@@ -27,7 +28,7 @@ curl --request POST \
   "result": {
     "id": "66b0f09a8f10000000000301",
     "accountId": "66b0f09a8f10000000000101",
-    "bankCode": "akbank",
+    "bankCode": "aktifbank",
     "mode": "interval",
     "timezone": "Europe/Istanbul",
     "intervalMinutes": 30,
