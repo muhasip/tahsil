@@ -1,0 +1,71 @@
+---
+title: "Nesne ve alanları yönetme"
+description: "Firmanıza özel veri nesneleri, alan tipleri ve ilişkiler oluşturun."
+icon: "braces"
+---
+
+**Ayarlar → Veri modeli**, otomasyonların okuyup yazabileceği özel nesneleri,
+alanları ve kayıt yapılarını gösterir. Şema değişiklikleri yalnız `admin`
+rolüyle yapılabilir.
+
+## Nesne oluşturun
+
+1. **Nesne ekle** düğmesini seçin.
+2. **Tekil ad** ve **Çoğul ad** değerlerini yazın.
+3. İsterseniz otomatik oluşan **Değişmez key** değerini oluşturmadan önce
+   düzenleyin.
+4. Bir ikon, renk ve açıklama seçin.
+5. **Nesne oluştur** düğmesini kullanın.
+
+Nesne oluşturulduğunda sol menünün **Nesneler** bölümünde görünür.
+
+<Warning>
+  Nesne key'i oluşturulduktan sonra değişmez. Key'i teknik entegrasyonlarda ve
+  otomasyonlarda kullanılabilecek, zamandan bağımsız bir ad olarak seçin.
+</Warning>
+
+## Alan ekleyin
+
+Nesneyi açın, **Alanlar** sekmesine geçin ve **Alan ekle** düğmesini seçin.
+
+| Alan tipi | Örnek kullanım |
+| --- | --- |
+| Kısa metin | Cari kodu veya kısa başlık |
+| Uzun metin | Açıklama |
+| Zengin metin | Biçimlendirilmiş not |
+| Sayı | Puan veya miktar |
+| Evet / hayır | Aktiflik işareti |
+| Tarih / Tarih ve saat | Vade veya çalışma zamanı |
+| Metin listesi | Birden fazla serbest değer |
+| Seçim | Önceden tanımlı tek seçenek |
+| Etiketler | Aranabilir sınıflandırmalar |
+| İlişki | Başka bir nesnenin tek veya birden çok kaydı |
+
+Alan oluştururken:
+
+- **Alan adı** kullanıcıların gördüğü etikettir.
+- **Değişmez key** kayıt ve otomasyon sözleşmesinde kullanılır.
+- **Zorunlu alan**, yeni kayıtta değer ister.
+- **Unique değer**, desteklenen tiplerde tekrar eden değeri reddeder.
+- İlişki alanında hedef nesneyi ve **Tek kayıt** veya
+  **Birden çok kayıt** kardinalitesini seçin.
+
+Alan key'i ve tipi oluşturulduktan sonra değiştirilemez.
+
+## Görünen alanı seçin
+
+Kayıtların listelerde ve ilişki seçimlerinde hangi değerle temsil edileceğini
+belirlemek için alan satırındaki **Görünen yap** düğmesini kullanın. Görünen
+alan devre dışı bırakılamaz; önce başka bir alanı görünen alan yapın.
+
+## Devre dışı bırakma ve arşivleme
+
+- Alanı devre dışı bırakmak, yeni kayıt ve otomasyon yapılandırmalarında
+  kullanılmasını engeller; mevcut kayıt değerlerini korur.
+- Nesneyi arşivlemek, nesneyi, alanlarını ve kayıtlarını uygulama menüsünden
+  kaldırır.
+
+<Warning>
+  Arşivlenen nesneyi veya devre dışı bırakılan alanı mevcut arayüzden geri
+  yükleyemezsiniz. İşlemi onaylamadan önce bağlı otomasyonları kontrol edin.
+</Warning>

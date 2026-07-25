@@ -1,17 +1,18 @@
-# Tahsil Banka API Documentation
+# Tahsil Dokümantasyon
 
-Tahsil web ve mobil uygulamalarının kullandığı banka bağlantısı ve banka
-hareketi API'leri için public Mintlify dokümantasyon reposu.
+Tahsil web uygulamasının kullanım rehberi ile banka bağlantısı ve banka
+hareketi API'lerinin public Mintlify dokümantasyon reposu.
 
 - Kanonik yayın: https://tahsil.dev
 - Mintlify yayın adresi: https://tahsil.mintlify.site
+- Uygulama: https://app.tahsil.pro
 - API: https://api.tahsil.dev
 - Sözleşme: `openapi/openapi.yaml` (48 banka odaklı müşteri operasyonu)
 
-Bu repo yalnız yayınlanan müşteri sözleşmesini ve müşteri rehberlerini içerir.
-Platform yönetimi, kullanıcı oturumu, firma üyeliği, API credential yönetimi,
-banka credential değerleri, provider servis ayrıntıları ve server kaynak kodu
-bu repoya dahil edilmez.
+Bu repo yayınlanan müşteri sözleşmesini, geliştirici entegrasyon rehberlerini ve
+Tahsil arayüzünün müşteri kullanım rehberini içerir. Platform yönetimi, private
+endpoint sözleşmeleri, banka credential değerleri, provider servis ayrıntıları
+ve server kaynak kodu bu repoya dahil edilmez.
 
 Salt okunur müşteri operasyonları ile veri değiştirmeyen
 `POST /banks/dashboard/query`, Mintlify playground'da doğrudan production

@@ -1,0 +1,62 @@
+---
+title: "Banka hesabı ekleme"
+description: "Demo veya gerçek banka bağlantısı oluşturun ve ilk hesapları Tahsil'e aktarın."
+icon: "building-columns"
+---
+
+Yeni bağlantı oluşturmak için `admin` veya `operator` rolü ve seçili bir
+**İşlem firması** gerekir.
+
+## Bağlantıyı oluşturun
+
+1. **Favoriler → Banka hesapları** sayfasını açın.
+2. **Banka hesabı ekle** düğmesini seçin.
+3. Kurulum türünü **Demo banka** veya **Gerçek banka** olarak belirleyin.
+4. Bankayı seçin ve ekibinizin ayırt edebileceği bir **Bağlantı adı** yazın.
+5. Demo için **Demo bankayı oluştur**, gerçek banka için
+   **Bağlantıyı oluştur** düğmesini seçin.
+
+### Demo banka
+
+Demo kurulumunda örnek hesaplar ve hareketler gerçek bir bankaya istek
+göndermeden hazırlanır. Aşağıdaki akışları güvenle deneyebilirsiniz:
+
+- Dashboard ve rapor görünümü
+- Hareket arama, filtreleme ve CSV
+- Manuel eşleşme
+- Banka zamanlaması
+- Otomasyon taslağı ve dry-run
+
+### Gerçek banka
+
+Gerçek bağlantı oluşturulduğunda Tahsil sizi bağlantı ayrıntısına götürür.
+Bağlantı henüz hesap veya hareket içermez.
+
+1. **Kimlik bilgileri** sekmesini açın.
+2. Bankanın istediği bütün zorunlu alanları doldurun.
+3. **Güvenli olarak kaydet** düğmesini seçin.
+4. **Kurulum ve sync** sekmesine geçin.
+5. Önce **Kurulumu çalıştır**, ardından **Şimdi senkronize et** düğmesini
+   kullanın.
+
+<Warning>
+  Kaydetme işlemi mevcut banka credential setinin tamamını yeniler. Gizli
+  değerler sonradan ekranda gösterilmediği için zorunlu alanların hepsini
+  yeniden girin. Bu değerleri ekran görüntüsüne, destek kaydına veya uygulama
+  loguna eklemeyin.
+</Warning>
+
+## Birden fazla IBAN
+
+Aktifbank, VakıfBank ve Türkiye Finans bağlantılarında ortak credential ile
+birden fazla IBAN tanımlayabilirsiniz.
+
+- En az 1, en fazla 10 IBAN ekleyin.
+- **IBAN ekle** ile yeni satır açın.
+- Aynı IBAN'ı farklı boşluk veya harf kullanımıyla tekrar girmeyin.
+- Kurulum sonucunda bulunan hesaplar tek bağlantının alt hesapları olarak
+  görünür.
+
+Teknik alan adları ve banka farkları için
+[Hesaplar ve senkronizasyon](/rehberler/hesaplar-ve-senkronizasyon) geliştirici
+rehberine bakın.

@@ -1,0 +1,56 @@
+---
+title: "Hareketleri inceleme"
+description: "Banka hareketlerini arayın, filtreleyin, sıralayın ve CSV olarak dışa aktarın."
+icon: "money-bill-transfer"
+---
+
+**Favoriler → Hareketler** sayfası, görüntülenen firma kapsamındaki banka
+hareketlerini gösterir. Hareketler banka senkronizasyonuyla oluşur.
+
+## Arama ve filtreler
+
+Arama alanı açıklama, kişi adı ve hareket referansı içinde arama yapar.
+**Filtreler** menüsünden:
+
+- Giriş veya çıkış yönünü
+- Bankayı ve banka bağlantısını
+- Tarih aralığını
+- Para birimini
+- Otomasyon durumunu
+- Minimum ve maksimum tutarı
+- Harici referansı
+- Etiketi
+
+seçebilirsiniz. Etkin filtre sayısı araç çubuğunda görünür. **Filtreleri
+temizle** ile başlangıç görünümüne dönün.
+
+## Tablo görünümü
+
+Tabloda tarih, banka, açıklama, yön, tutar ve otomasyon durumu bulunur.
+
+- Bir sütun başlığını kullanarak desteklenen alanlarda sıralamayı değiştirin.
+- **Alanlar** menüsünden görmek istemediğiniz sütunları kapatın.
+- Açıklama sütunu hareket ayrıntısına gider ve görünümden kaldırılamaz.
+- Sayfa altındaki kontrollerle satır sayısını ve sayfayı değiştirin.
+
+Alan görünürlüğü aynı tarayıcıdaki firma görünümünüz için hatırlanır.
+
+## CSV dışa aktarımı
+
+1. İhtiyacınız olan arama ve filtreleri uygulayın.
+2. Sağ üstteki **CSV dışa aktar** düğmesini seçin.
+3. İndirilen `tahsil-hareketler-YYYY-AA-GG.csv` dosyasını açın.
+
+CSV, listedeki seçim filtrelerini ve sıralamayı kullanır. Çok geniş sonuçta
+satır sınırı hatası alırsanız tarih veya banka filtresini daraltın.
+
+<Note>
+  Farklı para birimindeki tutarları tek toplam gibi değerlendirmeyin. Her
+  hareket kendi para birimiyle gösterilir.
+</Note>
+
+<Warning>
+  Banka hareketleri değiştirilemez finansal kayıtlardır. Tutar, tarih, açıklama
+  veya yön alanlarını düzenleyemez ve hareketi silemezsiniz. İş kararlarını
+  eşleşme ve etiket kayıtlarıyla tutun.
+</Warning>
