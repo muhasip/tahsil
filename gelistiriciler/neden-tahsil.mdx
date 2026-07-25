@@ -1,0 +1,87 @@
+---
+title: "Neden Tahsil"
+description: "Banka verisini tek sözleşmeyle toplamak, izlemek ve mutabakata hazırlamak için Tahsil'i tanıyın."
+icon: "heart"
+---
+
+Bankalar farklı bağlantı yöntemleri ve veri biçimleri sunarken finans ekipleri
+tek görünüm, entegrasyon ekipleri ise kararlı bir sözleşme ister. Tahsil bu iki
+ihtiyacı birleştirir:
+
+**Banka bağlantılarını bir kez kurun, hareketleri ortak bir sözleşmeyle okuyun
+ve mutabakat akışlarını izlenebilir biçimde yürütün.**
+
+## Tahsil'i farklı kılan nedir?
+
+Tahsil yalnız ham banka verisi taşıyan bir bağlantı katmanı değildir. Bağlantı
+kurulumundan hareketlerin sınıflandırılmasına kadar bütün akışı aynı firma
+kapsamı ve güvenlik modeli içinde yönetir.
+
+<CardGroup cols={2}>
+  <Card
+    title="Tek sözleşme, çok banka"
+    icon="building-columns"
+    href="/rehberler/hesaplar-ve-senkronizasyon"
+  >
+    Desteklenen bankalardaki hesapları ve hareketleri ortak müşteri API
+    modelleriyle yönetin.
+  </Card>
+  <Card
+    title="Güvenli firma kapsamı"
+    icon="building-shield"
+    href="/baslangic/firma-kapsami"
+  >
+    Her credential'ı tek firmaya ve yalnız ihtiyaç duyduğu yetkilere bağlayın.
+  </Card>
+  <Card
+    title="Değiştirilemez hareket kaydı"
+    icon="file-shield"
+    href="/rehberler/hareketler"
+  >
+    Bankadan alınan hareketleri finansal geçmiş olarak koruyun; entegrasyonu
+    kayıt değiştirmeden geliştirin.
+  </Card>
+  <Card
+    title="İzlenebilir operasyon"
+    icon="magnifying-glass-chart"
+    href="/rehberler/dashboard"
+  >
+    Senkronizasyonu, bağlantı sağlığını, kullanımı ve güvenli bağlantı
+    günlüklerini birlikte takip edin.
+  </Card>
+</CardGroup>
+
+## Tahsil kimler için?
+
+- **Finansal ürün geliştiren yazılım ekipleri** — farklı bankalar için ayrı
+  istemciler yerine tek müşteri API sözleşmesi kullanmak isteyenler.
+- **ERP, ön muhasebe ve SaaS geliştiricileri** — banka hareketlerini kendi
+  kayıtlarıyla güvenilir biçimde eşleştirmek isteyenler.
+- **Birden fazla firma yöneten ekipler** — okuma ve işlem kapsamını açıkça
+  ayırarak aynı entegrasyonu firma bazında çalıştırmak isteyenler.
+- **Finans ve operasyon ekipleri** — bağlantı sağlığını, veri akışını ve
+  mutabakat sonucunu aynı süreç içinde izlemek isteyenler.
+
+## Tahsil hangi yaklaşım için uygun değil?
+
+- Banka hareketlerini uygulama içinden oluşturmak, değiştirmek veya silmek.
+- Credential değerlerini istemci koduna, tarayıcıya ya da kaynak kontrolüne
+  yazmak.
+- Firma kapsamını uygulama tarafında tahmin ederek yetki kontrolünü atlamak.
+- Hata mesajı metinlerine bağımlı, kararlı hata kodlarını dikkate almayan
+  entegrasyonlar kurmak.
+
+<Note>
+  Tahsil'de banka hareketleri senkronizasyonla oluşur ve değiştirilemez finansal
+  kayıtlar olarak korunur. Eşleştirme ve otomasyon bilgileri hareket kaydından
+  ayrı yönetilir.
+</Note>
+
+<Card
+  title="İlk güvenli isteğinizi gönderin"
+  icon="rocket"
+  href="/baslangic/hizli-baslangic"
+>
+  API credential hazırlama, kimlik doğrulama ve ilk bağlantı listeleme
+  adımlarını tamamlayın.
+</Card>

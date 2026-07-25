@@ -20,6 +20,48 @@ const forbidden = [
   /secret_[a-z0-9]{8,}/i,
 ];
 
+// Mintlify accepts unknown icon names during validation, but the published
+// icon asset then renders empty. Keep this offline allowlist aligned with the
+// Font Awesome regular icons used by the portal.
+const supportedFontAwesomeIcons = new Set([
+  'arrows-rotate',
+  'book-open',
+  'brackets-curly',
+  'building',
+  'building-columns',
+  'building-lock',
+  'building-shield',
+  'chart-column',
+  'chart-line',
+  'chart-pie',
+  'clock',
+  'clock-rotate-left',
+  'code',
+  'code-branch',
+  'compass',
+  'database',
+  'diagram-project',
+  'file-csv',
+  'file-shield',
+  'gauge',
+  'heart',
+  'key',
+  'link',
+  'list-check',
+  'magnifying-glass-chart',
+  'money-bill-transfer',
+  'plug',
+  'rocket',
+  'scroll',
+  'shield-check',
+  'sliders',
+  'star',
+  'table-list',
+  'triangle-exclamation',
+  'user-shield',
+  'wand-magic-sparkles',
+]);
+
 async function filesIn(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -37,12 +79,14 @@ const contentRoots = [
   new URL('../rehberler/', import.meta.url),
   new URL('../referans/', import.meta.url),
   new URL('../kullanici-rehberi/', import.meta.url),
+  new URL('../gelistiriciler/', import.meta.url),
   new URL('../degisiklikler.mdx', import.meta.url),
   new URL('../openapi/', import.meta.url),
   new URL('../docs.json', import.meta.url),
   new URL('../README.md', import.meta.url),
 ];
 const files = [];
+const usedIcons = new Set();
 for (const contentRoot of contentRoots) {
   if (contentRoot.pathname.endsWith('/')) files.push(...(await filesIn(contentRoot.pathname)));
   else files.push(contentRoot.pathname);
@@ -65,6 +109,17 @@ for (const file of files) {
         JSON.parse(block[1]);
       } catch (error) {
         throw new Error(`Geçersiz JSON örneği: ${file} (blok ${blockIndex}: ${error.message})`);
+      }
+    }
+  }
+
+  if (/\.(?:mdx|json)$/.test(file)) {
+    const iconMatches = content.matchAll(/\bicon"?\s*[:=]\s*"([a-z0-9-]+)"/g);
+    for (const match of iconMatches) {
+      const icon = match[1];
+      usedIcons.add(icon);
+      if (!supportedFontAwesomeIcons.has(icon)) {
+        throw new Error(`Desteklenmeyen veya doğrulanmamış ikon: ${file} (${icon})`);
       }
     }
   }
@@ -185,5 +240,5 @@ if (forbiddenSchemas.length) {
 
 const playgroundCounts = countPlaygroundModes(document);
 console.log(
-  `İçerik ve müşteri API sınırı doğrulandı (${operationCount} operasyon; ${playgroundCounts.interactive} canlı, ${playgroundCounts.simple} salt örnek).`,
+  `İçerik, ikonlar ve müşteri API sınırı doğrulandı (${operationCount} operasyon; ${playgroundCounts.interactive} canlı, ${playgroundCounts.simple} salt örnek; ${usedIcons.size} ikon).`,
 );
