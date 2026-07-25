@@ -1,8 +1,8 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "almond",
-  "name": "Tahsil Developers",
-  "description": "Tahsil banka bağlantısı ve hareket API dokümantasyonu",
+  "name": "Tahsil Dokümantasyon",
+  "description": "Tahsil kullanıcı rehberi ve banka API dokümantasyonu",
   "colors": {
     "primary": "#141414",
     "light": "#FAFAFA",
@@ -51,8 +51,72 @@
         "default": true,
         "tabs": [
           {
-            "tab": "Dokümantasyon",
+            "tab": "Kullanıcı Rehberi",
             "icon": "book-open",
+            "groups": [
+              {
+                "group": "Genel bakış",
+                "pages": ["kullanici-rehberi/index"]
+              },
+              {
+                "group": "Başlarken",
+                "pages": [
+                  "kullanici-rehberi/baslangic/uygulamaya-giris-ve-gezinme",
+                  "kullanici-rehberi/baslangic/firma-kapsami-ve-roller"
+                ]
+              },
+              {
+                "group": "Finansal görünüm",
+                "pages": [
+                  "kullanici-rehberi/finansal-gorunum/dashboard-ve-raporlar"
+                ]
+              },
+              {
+                "group": "Banka bağlantıları",
+                "pages": [
+                  "kullanici-rehberi/banka-baglantilari/banka-hesabi-ekleme",
+                  "kullanici-rehberi/banka-baglantilari/baglanti-yonetimi",
+                  "kullanici-rehberi/banka-baglantilari/zamanlamalar"
+                ]
+              },
+              {
+                "group": "Banka hareketleri",
+                "pages": [
+                  "kullanici-rehberi/hareketler/hareketleri-inceleme",
+                  "kullanici-rehberi/hareketler/hareketleri-eslestirme"
+                ]
+              },
+              {
+                "group": "Veri modeli",
+                "pages": [
+                  "kullanici-rehberi/veri-modeli/nesne-ve-alanlar",
+                  "kullanici-rehberi/veri-modeli/kayitlari-yonetme"
+                ]
+              },
+              {
+                "group": "Otomasyon",
+                "pages": [
+                  "kullanici-rehberi/otomasyon/akis-olusturma",
+                  "kullanici-rehberi/otomasyon/calistirmalari-izleme"
+                ]
+              },
+              {
+                "group": "Operasyon",
+                "pages": [
+                  "kullanici-rehberi/operasyon/entegrasyonlar-ve-gunlukler"
+                ]
+              },
+              {
+                "group": "Hesabım",
+                "pages": [
+                  "kullanici-rehberi/hesabim/profil-ve-guvenlik"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Geliştiriciler",
+            "icon": "code",
             "groups": [
               {
                 "group": "Genel Bakış",
@@ -123,8 +187,8 @@
   "navbar": {
     "primary": {
       "type": "button",
-      "label": "Tahsil'i Dene",
-      "href": "https://tahsil.pro"
+      "label": "Uygulamayı aç",
+      "href": "https://app.tahsil.pro"
     }
   },
   "footer": {

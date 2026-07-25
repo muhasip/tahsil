@@ -1,0 +1,55 @@
+---
+title: "Özel nesne kayıtlarını yönetme"
+description: "Özel nesne kayıtlarını oluşturun, arayın, ilişkilendirin ve kaynak izini inceleyin."
+icon: "database"
+---
+
+Sol menünün **Nesneler** bölümünden bir nesneyi açın. **Kayıtlar** sekmesi,
+nesnenin aktif kayıtlarını ve seçili alanlarını gösterir.
+
+## Kayıt oluşturun
+
+Kayıt yazma işlemi için `admin` veya `operator` rolü gerekir.
+
+1. **Kayıt ekle** düğmesini seçin.
+2. Alan tiplerine uygun değerleri girin.
+3. Zorunlu alanların tamamını doldurun.
+4. İlişki alanında hedef nesnedeki bir veya birden çok kaydı seçin.
+5. **Kaydı oluştur** düğmesini kullanın.
+
+Zengin metin alanlarında başlık, liste ve bağlantı gibi biçimlendirme
+seçeneklerini kullanabilirsiniz. Tarih ve sayı alanları kendi tipine göre
+doğrulanır.
+
+## Listeyi kullanın
+
+- **Tüm kayıtlarda ara** alanı gösterilen kayıtlarda arama yapar.
+- **Alanlar** menüsü tablodaki sütunları açıp kapatır.
+- Görünen alan sütunu kapatılamaz.
+- Sayfa altındaki kontroller 25 kayıtlık sayfalar arasında geçiş yapar.
+- **Kaynak** sütunu kaydın **Manuel** veya **Otomasyon** tarafından
+  oluşturulduğunu gösterir.
+
+## Kaydı düzenleyin veya silin
+
+Satırın sonundaki düzenleme düğmesiyle değerleri değiştirin. İsteğe bağlı bir
+alanı boşaltmak için alanın yanındaki **Temizle** seçeneğini kullanın.
+
+Silme işlemi kaydı aktif listelerden kaldırır ve mevcut arayüzden geri
+alınamaz.
+
+<Note>
+  Bir kaydın kaynağı **Otomasyon** ise akış ve çalışma kayıtlarını da kontrol
+  edin. Manuel düzenleme, otomasyonun sonraki çalışmasında aynı alanı yeniden
+  yazmasını engellemez.
+</Note>
+
+## İlişkileri planlayın
+
+- Bir kayıt yalnız bir hedefe bağlanacaksa **Tek kayıt** ilişkisi kullanın.
+- Sayısı değişebilen hedefler için **Birden çok kayıt** ilişkisi kullanın.
+- İlişki seçiminde hedef nesnenin görünen alanı kullanılır.
+
+Nesne ve alan yapısını değiştirmek için
+[Nesne ve alanları yönetme](/kullanici-rehberi/veri-modeli/nesne-ve-alanlar)
+sayfasına bakın.

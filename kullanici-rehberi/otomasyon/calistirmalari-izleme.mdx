@@ -1,0 +1,57 @@
+---
+title: "Otomasyon çalıştırmalarını izleme"
+description: "Akış çalışmalarını, adım sonuçlarını, gecikmeleri ve hataları araştırın."
+icon: "list-checks"
+---
+
+**İş Alanı → Çalıştırmalar**, aktif otomasyonların yeni banka hareketleri için
+oluşturduğu çalışma kayıtlarını gösterir.
+
+## Listeyi daraltın
+
+- **Tüm durumlar** filtresinden bekleyen, çalışan, geciken, yeniden denenecek,
+  tamamlanan, hatalı veya iptal edilmiş çalışmaları seçin.
+- **Tüm akışlar** filtresinden tek bir otomasyonu seçin.
+- Yenile düğmesiyle listeyi hemen güncelleyin.
+
+Bekleyen, çalışan, geciken veya yeniden denenecek kayıt bulunduğunda liste
+belirli aralıklarla otomatik yenilenir.
+
+## Çalışma ayrıntısını açın
+
+Satırın sonundaki ayrıntı düğmesi:
+
+- Çalışma durumunu
+- Yayınlanan akış sürümünü
+- Başlangıç ve bitiş zamanını
+- Kaynak banka hareketi kimliğini
+- Her adımın dalını, durumunu ve deneme sayısını
+- Güvenli adım çıktısını ve son hatayı
+
+gösterir.
+
+Bir **Beklet** adımı çalışmayı `waiting` durumunda tutabilir. Bu kayıt hata
+değildir; planlanan tarihte devam eder.
+
+## Hata ve iptal işlemleri
+
+`admin` veya `operator` rolüyle:
+
+- **Hatalı** çalışmayı yeniden deneyebilirsiniz.
+- Bekleyen, çalışan, geciken veya retry durumundaki çalışmayı iptal
+  edebilirsiniz.
+
+<Note>
+  Yeniden deneme, kaynağı değiştirmez; aynı hareket ve yayınlanmış akış sürümü
+  üzerinden devam eder. Sorun taslaktaki bir değişiklikle düzeldiyse önce yeni
+  sürümü yayınlayın, ardından uygun çalışma stratejisini belirleyin.
+</Note>
+
+## Sorun araştırma sırası
+
+1. Çalışma ayrıntısındaki ilk başarısız adımı bulun.
+2. Adımın kullandığı değişken ve önceki adım çıktısını kontrol edin.
+3. Veri nesnesi veya alanı arşivlendiyse veri modelini düzeltin.
+4. Harici istek hatasında hedef servis ve güvenli hata özetini kontrol edin.
+5. Düzeltme sonrası çalışmayı yeniden deneyin veya yeni hareketlerde sonucu
+   izleyin.

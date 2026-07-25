@@ -1,0 +1,61 @@
+---
+title: "Entegrasyonlar ve bağlantı günlükleri"
+description: "Banka entegrasyonlarını yönetin ve maskelenmiş bağlantı denemelerini araştırın."
+icon: "cable"
+---
+
+## Banka entegrasyonları
+
+**Ayarlar → Entegrasyonlar** sayfası desteklenen bankaları ve seçili firmada
+kurulu bağlantıları birlikte gösterir. Ekran `admin` veya `operator` rolü ve
+tek bir **İşlem firması** ister.
+
+Her banka grubunda:
+
+- Kurulu bağlantı adedini
+- Bankanın istediği credential ve sorgu alanı sayısını
+- Bağlantının demo veya gerçek ortamda olduğunu
+- Aktiflik durumunu
+- Bulunan alt hesap sayısını
+
+görebilirsiniz.
+
+Bağlantı satırından **Pasife al**, **Aktifleştir**, **Yönet** veya silme
+işlemlerini kullanın. Kurulu olmayan bir banka için **Bağla** seçeneği yeni
+bağlantı ekranını açar.
+
+<Warning>
+  Bağlantıyı silmek credential ve zamanlamayı kaldırır. Geçmiş banka
+  hareketleri ile denetim kayıtları korunur.
+</Warning>
+
+## Bağlantı günlükleri
+
+**Ayarlar → Bağlantı günlükleri**, banka kurulum ve senkronizasyon
+denemelerinin güvenli özetini gösterir.
+
+| Sütun | Açıklama |
+| --- | --- |
+| **Tarih** | Denemenin oluştuğu zaman |
+| **Banka** | İlgili banka |
+| **Tetikleyici** | Zamanlanmış, Manuel, Yeniden deneme veya Sistem |
+| **Sonuç** | Başarılı, Hata veya Bilinmiyor |
+| **Süre** | Tamamlanma süresi |
+| **Maskelenmiş hata** | Credential veya ham banka verisi içermeyen hata özeti |
+
+## Günlükleri filtreleyin
+
+1. Banka, tetikleyici ve sonuç filtrelerinden ihtiyacınız olanları seçin.
+2. Arama alanında bu sayfadaki banka, request kimliği, correlation kimliği
+   veya hata özetini arayın.
+3. **Alanlar** menüsünden sütun görünürlüğünü düzenleyin.
+4. Sayfa altındaki kontrollerle diğer sonuçlara geçin.
+
+Arama, o anda alınmış sayfadaki kayıtları daraltır. Daha eski kayıt için
+sayfalamayı ve sunucu filtrelerini birlikte kullanın.
+
+<Note>
+  Günlükler Tahsil veya banka credential değerlerini ve ham banka cevabını
+  göstermez. Destek talebinde yalnız güvenli hata kodunu, request kimliğini,
+  correlation kimliğini ve zamanı paylaşın.
+</Note>

@@ -1,0 +1,71 @@
+---
+title: "Otomasyon akışı oluşturma"
+description: "Yeni banka hareketlerinden başlayan akışları tasarlayın, deneyin ve güvenle yayınlayın."
+icon: "diagram-project"
+---
+
+**İş Alanı → Akışlar**, yeni banka hareketlerinden başlayan otomasyonları
+gösterir. Akışlar **Taslak**, **Aktif**, **Duraklatıldı** veya
+**Arşivlendi** durumunda olabilir.
+
+`admin` ve `operator` akış taslağı oluşturup düzenleyebilir. Yalnız `admin`
+akışı yayınlayabilir, duraklatabilir, sürdürebilir veya arşivleyebilir.
+
+## Yeni akış oluşturun
+
+1. **Yeni akış** düğmesini seçin.
+2. Başlıktaki düzenleme düğmesinden akış adını ve açıklamasını yazın.
+3. **Yeni banka hareketi** tetikleyicisinin altındaki ekleme noktasını seçin.
+4. **Aksiyon seç** panelinden ilk adımı ekleyin.
+5. Adım ayarlarını sağ panelde tamamlayın.
+6. Gerekli dallara yeni adımlar ekleyin.
+7. **Taslağı kaydet** düğmesini seçin.
+
+## Kullanılabilir adımlar
+
+| Grup | Adımlar |
+| --- | --- |
+| Veri | Kayıt bul, Kayıt oluştur, Kayıt güncelle, Kayıt oluştur/güncelle |
+| Akış | Filtre, Beklet |
+| Bildirim ve entegrasyon | E-posta gönder, HTTP isteği |
+| Banka hareketi | Referans bağla, Etiket ekle |
+
+**Filtre** adımı **Eşleşti** ve **Eşleşmedi** dalları; **Kayıt bul** adımı
+**Kayıt bulundu** ve **Kayıt bulunamadı** dalları oluşturur. Diğer adımlar
+başarılı olduğunda **Devam** dalından ilerler.
+
+## Değişkenleri kullanın
+
+Adım alanlarında tetikleyiciden veya daha önce çalışan adımlardan gelen
+değişkenleri seçebilirsiniz. Örneğin hareket açıklamasını bir kayıt aramasında,
+tutarı yeni kayıtta veya hareket kimliğini harici referansta kullanın.
+
+Bir adım yalnız kendisinden önceki adımların ürettiği değerleri görebilir.
+Eksik yapılandırma varsa başlıkta uyarı görünür ve yayınlama devre dışı kalır.
+
+## Güvenli yayın akışı
+
+1. **Taslağı kaydet** ile değişiklikleri kalıcı hale getirin.
+2. **Doğrula** ile adım ve bağlantı yapısını kontrol edin.
+3. **Dry-run** seçeneğinde geçmiş bir banka hareketi kimliği girin.
+4. Seçilen dalları, yakalanan değerleri ve maskelenmiş aksiyon girdilerini
+   inceleyin.
+5. `admin` rolüyle **Yayınla** veya **Yeni sürümü yayınla** düğmesini seçin.
+
+Dry-run kayıt oluşturmaz, e-posta göndermez ve dış ağ çağrısı yapmaz.
+
+<Warning>
+  HTTP isteği adımında yalnız HTTPS adresi kullanın. Tahsil API credential'ını,
+  banka credential'ını veya kullanıcı parolasını akış alanlarına yazmayın.
+  Harici servise yalnız o entegrasyon için oluşturulmuş sınırlı bir credential
+  gönderin.
+</Warning>
+
+## Yaşam döngüsü
+
+- **Duraklat**, yayınlanmış akışın yeni hareketlerde çalışmasını durdurur.
+- **Sürdür**, aynı yayınlanmış sürümü yeniden etkinleştirir.
+- **Arşivle**, akışı kalıcı olarak listeden kaldırır ve düzenlemeyi kapatır.
+
+Kaydedilmemiş değişiklik varken sayfadan ayrılmak isterseniz Tahsil taslağı
+kaydetmeden çıkacağınızı bildirir.

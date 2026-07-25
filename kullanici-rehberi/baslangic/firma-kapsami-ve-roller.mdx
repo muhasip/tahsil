@@ -1,0 +1,47 @@
+---
+title: "Firma kapsamı ve roller"
+description: "Görüntülenen firmaları, işlem firmasını ve rolünüze bağlı yetkileri doğru seçin."
+icon: "building-lock"
+---
+
+Tahsil, birden fazla firmada yetkili olabileceğiniz şekilde çalışır. Sol
+menünün üstündeki firma seçicisi okuma kapsamı ile işlem kapsamını ayrı
+yönetir.
+
+## Görüntülenen firmalar
+
+**Görüntülenen firmalar**, Dashboard, hareketler, raporlar ve bağlantı
+günlükleri gibi okuma ekranlarının hangi firmaları kapsayacağını belirler.
+
+- **Tüm yetkili firmalar** seçimi erişebildiğiniz firmaları birlikte gösterir.
+- Belirli firmaları işaretleyerek görünümü daraltabilirsiniz.
+- Birden fazla firma seçildiğinde bazı tablolarda firma adı ayrıca gösterilir.
+
+## İşlem firması
+
+**İşlem firması**, yeni bağlantı, kayıt, zamanlama veya otomasyon oluştururken
+değişikliğin hangi firmaya yazılacağını belirler. Yazma işlemleri her zaman tek
+bir firma üzerinde yapılır.
+
+<Warning>
+  Birden fazla firmayı görüntülüyor olsanız bile yeni kayıt oluşturmadan önce
+  **İşlem firması** seçimini kontrol edin. Veri modeli ve otomasyon ekranları
+  tek firma kapsamında çalışır.
+</Warning>
+
+## Roller
+
+| Rol | Uygulamadaki temel yetki |
+| --- | --- |
+| `admin` | Veri modeli şemasını yönetir; otomasyon yayınlar, duraklatır ve arşivler; operator işlemlerini de yapar |
+| `operator` | Banka bağlantısı, senkronizasyon, zamanlama, kayıt, eşleşme ve otomasyon taslağı işlemlerini yürütür |
+| `viewer` | Yetkili olduğu finansal görünüm ve salt okunur ekranları inceler |
+
+`member` veya `guest` gibi sınırlı roller için kullanılabilir ekranlar ayrıca
+tanımlanan izinlere bağlıdır. Bir işlem düğmesi görünmüyorsa firma yöneticinizden
+rolünüzü kontrol etmesini isteyin.
+
+<Note>
+  Arayüzdeki rol kontrolleri yalnız kullanıcı deneyimini düzenler. Her işlem
+  sunucu tarafından firma ve yetki kapsamında yeniden doğrulanır.
+</Note>

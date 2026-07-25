@@ -1,0 +1,46 @@
+---
+title: "Banka zamanlamaları"
+description: "Banka bağlantılarının otomatik olarak ne sıklıkta sorgulanacağını planlayın."
+icon: "clock"
+---
+
+**Ayarlar → Banka zamanlamaları** sayfası otomatik banka sorgularını gösterir.
+Yeni zamanlama oluşturmak ve durum değiştirmek için `admin` veya `operator`
+rolü gerekir.
+
+## Zamanlama ekleyin
+
+1. **Zamanlama ekle** düğmesini seçin.
+2. Sorgulanacak **Banka bağlantısı** değerini seçin.
+3. **Aralık (dakika)** alanına `1` ile `1440` arasında bir değer girin.
+4. **Oluştur** düğmesini seçin.
+
+Yeni zamanlama `Europe/Istanbul` saat diliminde aktif olarak başlar. Bir banka
+bağlantısı en fazla bir zamanlama taşır.
+
+## Zamanlamaları izleyin
+
+Tabloda aşağıdaki alanlar bulunur:
+
+| Alan | Açıklama |
+| --- | --- |
+| **Plan** | Dakika aralığı veya zaman pencereli plan |
+| **Durum** | Aktif veya Duraklatıldı |
+| **Son çalışma** | En son sorgunun zamanı |
+| **Sonraki çalışma** | Planlanan bir sonraki sorgu |
+| **Son hata** | Müşteriye güvenli hata özeti |
+
+Arama alanıyla banka veya bağlantıyı bulun; durum filtresiyle yalnız aktif ya
+da duraklatılmış kayıtları gösterin.
+
+Satırın sonundaki duraklat/sürdür düğmesini kullanarak planı kapatın veya
+yeniden etkinleştirin.
+
+<Note>
+  Banka bağlantısını pasife almak aktif zamanlamayı da durdurur. Bağlantıyı
+  yeniden aktifleştirdiğinizde bu nedenle duran zamanlama yeniden planlanır.
+</Note>
+
+Credential eksikliği veya banka isteği hatası görürseniz önce bağlantı
+ayrıntısındaki **Kimlik bilgileri** ile **Kurulum ve sync** sekmelerini kontrol
+edin.

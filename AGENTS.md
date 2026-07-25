@@ -1,6 +1,7 @@
 # Tahsil customer documentation instructions
 
-This public repository contains only the Mintlify documentation for Tahsil customers.
+This public repository contains the Mintlify user guide and public API
+documentation for Tahsil customers.
 
 ## Canonical contract
 
@@ -12,13 +13,20 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 
 ## Content boundaries
 
-- Document only operations present in the reviewed public customer OpenAPI
-  snapshot. Do not document unlisted products or speculative capabilities.
+- The API reference and developer integration guides may document only
+  operations present in the reviewed public customer OpenAPI snapshot.
+- The user guide may document customer-visible behavior that exists in the
+  Tahsil web application. Describe the interface and user workflow, not its
+  private endpoint paths, session implementation, or internal source code.
+- Do not document unlisted products, unfinished interface experiments, or
+  speculative capabilities.
 - Bank transaction records are immutable. Do not document transaction
   create/update/delete operations.
 - Do not add platform administration endpoints, bootstrap operations, or internal product/billing CRUD.
 - Do not add user-session, registration, password, company-membership, or API
-  credential management endpoints. Those are first-party application surfaces.
+  credential management endpoints to the public API reference. User-guide
+  coverage of the corresponding application screens must remain task-oriented
+  and must not expose private request contracts.
 - Do not mention or expose the provider service address, bank credential
   values, user tokens, cookies, request bodies with real customer data, or
   internal infrastructure.
@@ -42,6 +50,8 @@ This public repository contains only the Mintlify documentation for Tahsil custo
 - Address the Tahsil customer directly and use concise, active sentences.
 - Use sentence case for headings and backticks for paths, headers, and code identifiers.
 - Keep the API reference generated from `openapi/openapi.yaml`; use MDX for task-oriented guides.
+- In the user guide, write application navigation as **Bölüm → Sayfa** and use
+  interface labels exactly as they appear in the product.
 
 ## Verification
 

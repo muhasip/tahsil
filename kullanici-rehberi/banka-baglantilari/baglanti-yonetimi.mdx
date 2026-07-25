@@ -1,0 +1,55 @@
+---
+title: "Banka bağlantısını yönetme"
+description: "Bağlantı sağlığını, alt hesapları, credential durumunu ve manuel senkronizasyonu yönetin."
+icon: "sliders"
+---
+
+**Favoriler → Banka hesapları** sayfasında bağlantı adına tıklayarak ayrıntı
+ekranını açın.
+
+## Genel durum
+
+**Genel durum** sekmesinde şunları izleyin:
+
+- Bağlantının sağlık durumu
+- Son başarılı senkronizasyon zamanı
+- Son senkronizasyon hatası
+- Alt hesap adı veya numarası
+- IBAN, para birimi, bakiye ve son hareket zamanı
+
+Bir bağlantıda birden fazla IBAN varsa her hesap ayrı satırda görünür.
+
+## Kimlik bilgileri
+
+**Kimlik bilgileri** sekmesi yalnız `admin` ve `operator` rollerine açıktır.
+Kaydedilmiş gizli değerler tekrar gösterilmez.
+
+Credential değiştiğinde:
+
+1. Bütün zorunlu alanları yeniden doldurun.
+2. **Güvenli olarak kaydet** düğmesini seçin.
+3. **Kurulum ve sync** sekmesinde kurulumu tekrar çalıştırın.
+4. Kurulum başarılıysa manuel senkronizasyon yapın.
+
+## Kurulum ve senkronizasyon
+
+| İşlem | Kullanım amacı |
+| --- | --- |
+| **Kurulumu çalıştır** | Credential'ı doğrular ve bankadaki alt hesapları keşfeder |
+| **Şimdi senkronize et** | Yeni hesap ve hareket verilerini sorgular |
+
+İşlem sürerken aynı düğmeye tekrar basmayın. Sonucu ekrandaki bildirimden ve
+**Genel durum** sekmesinden kontrol edin.
+
+## Bağlantıyı durdurma veya silme
+
+- **Pasife al**, bağlantıya bağlı aktif banka zamanlamalarını durdurur.
+- **Aktifleştir**, yalnız bağlantı pasif olduğu için duran zamanlamaları yeniden
+  planlar.
+- **Bağlantıyı sil**, şifreli credential ve zamanlamayı kaldırır.
+
+<Warning>
+  Bağlantı silme geri alınamaz. Daha önce alınmış banka hareketleri ve denetim
+  kayıtları finansal geçmiş olarak korunur; yeniden aynı adla bağlantı
+  oluşturmak eski bağlantıyı geri getirmez.
+</Warning>

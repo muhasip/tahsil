@@ -12,6 +12,7 @@ const forbidden = [
   /authorization\s*:\s*bearer/i,
   /authorization["'`\s]*:\s*[`"']?bearer/i,
   /\/auth(?:\/|:|["'`\s]|$)/i,
+  /\/app(?:\/|:|["'`\s]|$)/i,
   // Error codes such as API_KEY_REQUIRED are public contract names, not
   // credential material. Require a digit in key-like examples so the guard
   // still catches realistic leaked key identifiers without blocking them.
@@ -35,6 +36,7 @@ const contentRoots = [
   new URL('../baslangic/', import.meta.url),
   new URL('../rehberler/', import.meta.url),
   new URL('../referans/', import.meta.url),
+  new URL('../kullanici-rehberi/', import.meta.url),
   new URL('../degisiklikler.mdx', import.meta.url),
   new URL('../openapi/', import.meta.url),
   new URL('../docs.json', import.meta.url),

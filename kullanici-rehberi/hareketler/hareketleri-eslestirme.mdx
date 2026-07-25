@@ -1,0 +1,51 @@
+---
+title: "Hareketleri eşleştirme"
+description: "Bir banka hareketini harici kaydınızla eşleştirin, etiketleyin ve otomasyon durumunu araştırın."
+icon: "link"
+---
+
+Hareket listesindeki açıklamayı seçerek ayrıntı ekranını açın. Üst bölümde
+işlem tarihi, alınma zamanı, banka, yön, tutar, bakiye, IBAN ve alt hesap
+bilgileri bulunur.
+
+## Manuel eşleşme ekleyin
+
+Manuel eşleşme için `admin` veya `operator` rolü gerekir.
+
+1. **Manuel eşleşme ekle** bölümüne gidin.
+2. **Kaynak sistem** alanına `erp` gibi küçük harfli bir tanım yazın.
+3. **Varlık tipi** alanına `invoice` veya `current_account` gibi bir değer
+   girin.
+4. Kendi sisteminizdeki **Harici ID** değerini yazın.
+5. İsteğe bağlı **Görünen ad** ve virgülle ayrılmış **Etiketler** ekleyin.
+6. **Eşleşmeyi kaydet** düğmesini seçin.
+
+Eşleşme, banka hareketinin finansal alanlarını değiştirmez. Tahsil yalnız
+harici kayıt referansını ve etiketleri ayrı bir kayıt olarak saklar.
+
+## Eşleşme kayıtlarını yönetin
+
+**Eşleşme kayıtları** tablosunda kaynağı, harici kayıt tanımını, etiketleri,
+durumu ve zamanı inceleyin.
+
+- **Manuel** kayıtları silebilirsiniz.
+- **Otomatik kural** kayıtlarında kural ve sürüm bilgisi gösterilir.
+- İptal edilmiş otomatik kayıtlar denetim izi olarak görünmeye devam eder.
+
+## Otomasyon durumunu kontrol edin
+
+**Otomasyon** kartı hareketin işlenme durumunu, deneme sayısını ve son
+değerlendirme zamanını gösterir. Durum **Kalıcı hata** veya
+**Tekrar denenecek** ise yetkili kullanıcı **Yeniden dene** seçeneğini
+kullanabilir.
+
+## Bağlantı günlükleri
+
+Sayfanın altındaki **Connector günlükleri**, hareketin ait olduğu banka
+bağlantısının son maskelenmiş isteklerini gösterir.
+
+<Note>
+  Hareket kaydı tek bir connector isteğiyle doğrudan eşleştirilmiş olmayabilir.
+  Sorun araştırırken bağlantı, zaman, request kimliği ve correlation kimliğini
+  birlikte değerlendirin.
+</Note>
