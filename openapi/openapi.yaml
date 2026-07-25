@@ -498,23 +498,26 @@ paths:
       tags:
         - Banka - Hareketler
       summary: Filtrelenmiş banka hareketlerini CSV olarak dışa aktar
-      description: Liste endpointiyle aynı seçim filtrelerini ve sıralamayı kullanır. UTF-8 CSV çıktısında
-        spreadsheet formula injection karakterleri güvenli hâle getirilir ve yapılandırılmış satır
-        sınırı uygulanır.
+      description: Liste endpointiyle aynı seçim filtrelerini ve sıralamayı kullanır. Kategorik filtreler
+        tek değer veya virgülle ayrılmış değerler olarak gönderilebilir; filtre başına en fazla 50
+        değer kabul edilir. tag ve referenceId alanlarında virgül ayırıcıdır, literal virgül
+        desteklenmez. UTF-8 CSV çıktısında spreadsheet formula injection karakterleri güvenli hâle
+        getirilir ve yapılandırılmış satır sınırı uygulanır.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
         - name: accountId
           in: query
-          description: Banka bağlantısı kimliği.
+          description: Tek banka bağlantısı kimliği veya virgülle ayrılmış kimlikler.
           schema:
             type: string
+            maxLength: 1250
         - name: subAccountKey
           in: query
-          description: Provider-owned alt hesap kimliği.
+          description: Tek provider-owned alt hesap kimliği veya virgülle ayrılmış kimlikler.
           schema:
             type: string
-            maxLength: 128
+            maxLength: 6450
         - name: bankCode
           in: query
           description: Tek banka kodu veya virgülle ayrılmış banka kodları.
@@ -526,12 +529,16 @@ paths:
           description: Tek para birimi veya virgülle ayrılmış para birimleri.
           schema:
             type: string
-            maxLength: 100
+            maxLength: 500
         - name: incoming
           in: query
-          description: true gelen, false giden hareketleri seçer.
+          description: Büyük/küçük harfe duyarsız true, false, 1, 0, incoming veya outgoing değerlerini kabul
+            eder; çevresel boşluklar temizlenir ve en fazla 50 değer CSV olarak gönderilebilir.
           schema:
-            type: boolean
+            oneOf:
+              - type: boolean
+              - type: string
+                maxLength: 100
         - name: status
           in: query
           description: Hareketin aktiflik durumu.
@@ -561,16 +568,23 @@ paths:
             type: number
         - name: from
           in: query
-          description: Dahil başlangıç zamanı; to değerinden sonra olamaz.
+          description: Dahil başlangıç tarihi veya zamanı; to değerinden sonra olamaz.
           schema:
-            type: string
-            format: date-time
+            oneOf:
+              - type: string
+                format: date
+              - type: string
+                format: date-time
         - name: to
           in: query
-          description: Dahil bitiş zamanı.
+          description: Bitiş tarihi veya zamanı. YYYY-MM-DD değeri belirtilen günün tamamını, date-time değeri
+            ise verilen anı dahil eder.
           schema:
-            type: string
-            format: date-time
+            oneOf:
+              - type: string
+                format: date
+              - type: string
+                format: date-time
         - name: dateField
           in: query
           description: Tarih aralığının uygulanacağı alan.
@@ -600,28 +614,32 @@ paths:
             maxLength: 64
         - name: referenceId
           in: query
-          description: Harici referans kimliği.
+          description: Aynı source/type kapsamındaki harici referans kimlikleri; CSV ile en fazla 50 değer
+            kabul edilir. Virgül ayırıcıdır ve literal virgül desteklenmez.
           schema:
             type: string
-            maxLength: 256
+            maxLength: 12850
+        - name: referenceKey
+          in: query
+          description: Tek normalize referans anahtarı veya virgülle ayrılmış referans anahtarları.
+          schema:
+            type: string
+            maxLength: 6450
         - name: tag
           in: query
-          description: Normalize edilmiş atama etiketi.
+          description: Normalize atama etiketleri; CSV ile en fazla 50 değer kabul edilir. Virgül ayırıcıdır
+            ve literal virgül desteklenmez.
           schema:
             type: string
-            maxLength: 50
+            maxLength: 2550
         - name: automationStatus
           in: query
-          description: Hareket otomasyonu çalışma durumu.
+          description: Büyük/küçük harfe duyarsız legacy, pending, processing, retry, completed veya dead
+            değerlerini kabul eder; çevresel boşluklar temizlenir ve en fazla 50 değer CSV olarak
+            gönderilebilir.
           schema:
             type: string
-            enum:
-              - legacy
-              - pending
-              - processing
-              - retry
-              - completed
-              - dead
+            maxLength: 550
         - name: sortBy
           in: query
           description: Sıralama alanı.
@@ -669,22 +687,26 @@ paths:
         default:
           $ref: "#/components/responses/ErrorResponse"
       description: Provider senkronizasyonuyla oluşan hareketleri tenant kapsamında döndürür. Hareketler
-        değiştirilemez; manuel iş bağlama işlemleri assignment endpointlerinden yapılır. Referans
-        filtreleri üçlü olarak birlikte gönderilmelidir.
+        değiştirilemez; manuel iş bağlama işlemleri assignment endpointlerinden yapılır. Kategorik
+        filtreler tek değer veya virgülle ayrılmış değerler olarak gönderilebilir; filtre başına en
+        fazla 50 değer kabul edilir. tag ve referenceId alanlarında virgül ayırıcıdır, literal
+        virgül desteklenmez. Referans üçlüsü birlikte gönderilmelidir; doğrudan çoklu referenceKey
+        filtresi de kullanılabilir.
       parameters:
         - $ref: "#/components/parameters/XCompanyId"
         - $ref: "#/components/parameters/XCompanyIds"
         - name: accountId
           in: query
-          description: Banka bağlantısı kimliği.
+          description: Tek banka bağlantısı kimliği veya virgülle ayrılmış kimlikler.
           schema:
             type: string
+            maxLength: 1250
         - name: subAccountKey
           in: query
-          description: Provider-owned alt hesap kimliği.
+          description: Tek provider-owned alt hesap kimliği veya virgülle ayrılmış kimlikler.
           schema:
             type: string
-            maxLength: 128
+            maxLength: 6450
         - name: bankCode
           in: query
           description: Tek banka kodu veya virgülle ayrılmış banka kodları.
@@ -696,12 +718,16 @@ paths:
           description: Tek para birimi veya virgülle ayrılmış para birimleri.
           schema:
             type: string
-            maxLength: 100
+            maxLength: 500
         - name: incoming
           in: query
-          description: true gelen, false giden hareketleri seçer.
+          description: Büyük/küçük harfe duyarsız true, false, 1, 0, incoming veya outgoing değerlerini kabul
+            eder; çevresel boşluklar temizlenir ve en fazla 50 değer CSV olarak gönderilebilir.
           schema:
-            type: boolean
+            oneOf:
+              - type: boolean
+              - type: string
+                maxLength: 100
         - name: status
           in: query
           description: Hareketin aktiflik durumu.
@@ -731,16 +757,23 @@ paths:
             type: number
         - name: from
           in: query
-          description: Dahil başlangıç zamanı; to değerinden sonra olamaz.
+          description: Dahil başlangıç tarihi veya zamanı; to değerinden sonra olamaz.
           schema:
-            type: string
-            format: date-time
+            oneOf:
+              - type: string
+                format: date
+              - type: string
+                format: date-time
         - name: to
           in: query
-          description: Dahil bitiş zamanı.
+          description: Bitiş tarihi veya zamanı. YYYY-MM-DD değeri belirtilen günün tamamını, date-time değeri
+            ise verilen anı dahil eder.
           schema:
-            type: string
-            format: date-time
+            oneOf:
+              - type: string
+                format: date
+              - type: string
+                format: date-time
         - name: dateField
           in: query
           description: Tarih aralığının uygulanacağı alan.
@@ -770,28 +803,32 @@ paths:
             maxLength: 64
         - name: referenceId
           in: query
-          description: Harici referans kimliği.
+          description: Aynı source/type kapsamındaki harici referans kimlikleri; CSV ile en fazla 50 değer
+            kabul edilir. Virgül ayırıcıdır ve literal virgül desteklenmez.
           schema:
             type: string
-            maxLength: 256
+            maxLength: 12850
+        - name: referenceKey
+          in: query
+          description: Tek normalize referans anahtarı veya virgülle ayrılmış referans anahtarları.
+          schema:
+            type: string
+            maxLength: 6450
         - name: tag
           in: query
-          description: Normalize edilmiş atama etiketi.
+          description: Normalize atama etiketleri; CSV ile en fazla 50 değer kabul edilir. Virgül ayırıcıdır
+            ve literal virgül desteklenmez.
           schema:
             type: string
-            maxLength: 50
+            maxLength: 2550
         - name: automationStatus
           in: query
-          description: Hareket otomasyonu çalışma durumu.
+          description: Büyük/küçük harfe duyarsız legacy, pending, processing, retry, completed veya dead
+            değerlerini kabul eder; çevresel boşluklar temizlenir ve en fazla 50 değer CSV olarak
+            gönderilebilir.
           schema:
             type: string
-            enum:
-              - legacy
-              - pending
-              - processing
-              - retry
-              - completed
-              - dead
+            maxLength: 550
         - name: sortBy
           in: query
           description: Sıralama alanı.
