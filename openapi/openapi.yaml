@@ -87,6 +87,72 @@ paths:
       x-mint:
         metadata:
           playground: interactive
+  /banks/market-rates:
+    get:
+      operationId: getBanksMarketRates
+      x-required-scope: bank:read
+      tags:
+        - Banka - Analitik
+      summary: Normalize edilmiş güncel kurları getir
+      description: Sarraf server-to-server kaynağından alınan Piyasa veya TCMB kurlarını, tazelik ve
+        XAU/GAU/XAG eşleme varsayımlarıyla döndürür.
+      parameters:
+        - $ref: "#/components/parameters/XCompanyId"
+        - $ref: "#/components/parameters/XCompanyIds"
+        - name: channel
+          in: query
+          schema:
+            type: string
+            enum:
+              - piyasa
+              - tcmb
+            default: piyasa
+        - name: codes
+          in: query
+          description: Virgülle ayrılmış kur kodları.
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/MarketRatesResponse"
+        default:
+          $ref: "#/components/responses/ErrorResponse"
+      x-mint:
+        metadata:
+          playground: interactive
+  /banks/portfolio/valuation:
+    get:
+      operationId: getBanksPortfolioValuation
+      x-required-scope: bank:read
+      tags:
+        - Banka - Analitik
+      summary: Portföyü seçili para biriminde değerle
+      description: Muhasebe bakiyesini kullanır; eksik veya yedi günden eski kurda partial sonuç, kapsama
+        oranı ve hariç kalan hesapları döndürür.
+      parameters:
+        - $ref: "#/components/parameters/XCompanyId"
+        - $ref: "#/components/parameters/XCompanyIds"
+        - name: channel
+          in: query
+          schema:
+            type: string
+            enum:
+              - piyasa
+              - tcmb
+            default: piyasa
+        - name: quoteCurrency
+          in: query
+          schema:
+            type: string
+            default: TRY
+      responses:
+        "200":
+          $ref: "#/components/responses/PortfolioValuationResponse"
+        default:
+          $ref: "#/components/responses/ErrorResponse"
+      x-mint:
+        metadata:
+          playground: interactive
   /banks/accounts:
     get:
       operationId: getBanksAccounts
@@ -785,6 +851,62 @@ paths:
       x-mint:
         metadata:
           playground: interactive
+  /banks/transactions/{id}/valuation:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getBanksTransactionsByIdValuation
+      x-required-scope: bank:read
+      tags:
+        - Banka - Hareketler
+      summary: Hareket giriş kurunu ve revizyonlarını getir
+      parameters:
+        - $ref: "#/components/parameters/XCompanyId"
+        - $ref: "#/components/parameters/XCompanyIds"
+      responses:
+        "200":
+          $ref: "#/components/responses/TransactionValuationResponse"
+        default:
+          $ref: "#/components/responses/ErrorResponse"
+      x-mint:
+        metadata:
+          playground: interactive
+    put:
+      operationId: putBanksTransactionsByIdValuation
+      x-required-scope: bank:operate
+      tags:
+        - Banka - Hareketler
+      summary: Yeni manuel giriş kuru revizyonu oluştur
+      description: Admin veya operator rolü gerektirir. Hareket tutarı ve para birimi değiştirilmez;
+        mevcut değerleme ezilmeden yeni sürüm eklenir.
+      parameters:
+        - $ref: "#/components/parameters/XCompanyIdRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - rate
+              properties:
+                rate:
+                  type: number
+                  exclusiveMinimum: 0
+                note:
+                  type:
+                    - string
+                    - "null"
+                  maxLength: 500
+              additionalProperties: false
+      responses:
+        "200":
+          $ref: "#/components/responses/TransactionValuationRevisionResponse"
+        default:
+          $ref: "#/components/responses/ErrorResponse"
+      x-mint:
+        metadata:
+          playground: simple
   /banks/transactions/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -1706,6 +1828,74 @@ components:
                 const: true
           example:
             status: true
+    MarketRatesResponse:
+      description: Normalize edilmiş güncel kur listesi.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: object
+                additionalProperties: true
+            additionalProperties: false
+    PortfolioValuationResponse:
+      description: Seçili kanala ve hedef para birimine göre portföy değerlemesi.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: object
+                additionalProperties: true
+            additionalProperties: false
+    TransactionValuationResponse:
+      description: Hareket giriş kuru, iş durumu ve append-only revizyon geçmişi.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: object
+                additionalProperties: true
+            additionalProperties: false
+    TransactionValuationRevisionResponse:
+      description: Oluşturulan manuel giriş kuru revizyonu.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - result
+            properties:
+              status:
+                type: boolean
+                const: true
+              result:
+                type: object
+                additionalProperties: true
+            additionalProperties: false
     ItemResponse:
       description: Tek kaynak yanıtı.
       content:

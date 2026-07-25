@@ -16,6 +16,19 @@ icon: "chart-column"
 | **Giden (TRY)** | Seçili dönemdeki TRY nakit çıkışları |
 | **Hareket** | Bütün para birimlerindeki hareket adedi |
 | **Bağlantı** | Görüntülenen banka bağlantısı adedi |
+| **Toplam portföy** | Muhasebe bakiyelerinin seçilen Piyasa/TCMB kanalı ve hedef para birimindeki karşılığı |
+
+## Kur bazlı toplam portföy
+
+**Toplam portföy** kartındaki ilk seçiciden **Piyasa** veya **TCMB**, ikinci
+seçiciden TRY ya da kanalda desteklenen başka bir fiat hedef seçin. Tercih firma
+kapsamınız için hatırlanır ve sayfa bağlantısındaki `rateChannel` ile
+`quoteCurrency` parametrelerine eklenir.
+
+Kart 30 saniyede bir yenilenir ve kur zamanını gösterir. Toplam, kullanılabilir
+bakiye yerine muhasebe bakiyesini kullanır. Eksik veya yedi günden eski kur
+varsa kart **kısmi** durumu, kapsama yüzdesini ve hariç kalan hesap sayısını
+gösterir.
 
 **Para birimi ve yön dağılımı** bölümünde para birimleri birbirine çevrilmeden
 ayrı seriler halinde gösterilir. Her para birimi için giriş, çıkış ve net nakit
@@ -37,6 +50,12 @@ Tarih aralığı seçmezseniz son 30 gün gösterilir.
 3. **Nakit akışı** grafiğinde günlük değişimi para birimi bazında izleyin.
 
 <Note>
-  Tahsil farklı para birimlerini otomatik olarak tek para birimine çevirmez.
-  TRY, USD, EUR ve diğer para birimlerini ayrı değerlendirin.
+  Nakit akışı grafiği hareketleri kendi para biriminde ayrı gösterir. Kur bazlı
+  birleşik görünüm yalnız **Toplam portföy** kartında ve banka hesaplarının kur
+  karşılığı alanında sunulur.
 </Note>
+
+<Warning>
+  Kur ve portföy değerleri bilgilendirme amaçlıdır. Yatırım tavsiyesi,
+  gerçekleşebilir işlem fiyatı veya resmi muhasebe kuru garantisi değildir.
+</Warning>

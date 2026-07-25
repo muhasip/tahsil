@@ -45,9 +45,27 @@ CSV, listedeki seçim filtrelerini ve sıralamayı kullanır. Çok geniş sonuç
 satır sınırı hatası alırsanız tarih veya banka filtresini daraltın.
 
 <Note>
-  Farklı para birimindeki tutarları tek toplam gibi değerlendirmeyin. Her
-  hareket kendi para birimiyle gösterilir.
+  Her hareket listede kendi özgün para birimiyle gösterilir. TRY dışı hareketin
+  ayrıntısında ayrı tutulan giriş kuru ve değerleme revizyonlarını
+  inceleyebilirsiniz.
 </Note>
+
+## Giriş kuru ve revizyon geçmişi
+
+Hareket ayrıntısındaki **Hareket giriş kuru** kartı:
+
+- uygulanan TRY giriş kurunu,
+- kaynak zamanını (`fetchedAt`),
+- 30 dakika, günlük veya manuel granülerliği,
+- otomatik, geçmiş kur veya manuel kaynağı,
+- bütün eski sürümleri ve notlarını
+
+gösterir.
+
+TRY hareketlerinde dış kur uygulanmaz. Admin ve operator kullanıcıları yeni kur
+ve kısa not girerek yeni sürüm oluşturabilir. Viewer rolü geçmişi yalnız okur.
+Kur düzeltmesi hareket tutarını, para birimini, tarihini veya açıklamasını
+değiştirmez.
 
 <Warning>
   Banka hareketleri değiştirilemez finansal kayıtlardır. Tutar, tarih, açıklama
