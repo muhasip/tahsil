@@ -56,7 +56,7 @@ documentation for Tahsil customers.
 ## Verification
 
 Run `npm run ci` as the final verification before publishing documentation
-changes. The content guard must report exactly 48 customer operations and
+changes. The content guard must report exactly 52 customer operations and
 reject Bearer or auth surfaces, incomplete API credential security,
 out-of-scope operations, transaction mutations, and private platform surfaces.
 

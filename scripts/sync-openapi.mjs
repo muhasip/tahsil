@@ -39,7 +39,7 @@ for (const pathItem of Object.values(document.paths)) {
     }
   }
 }
-if (operationCount !== 48) {
+if (operationCount !== 52) {
   throw new Error(`Eksik müşteri sözleşmesi: yalnız ${operationCount} operasyon bulundu`);
 }
 const authPaths = Object.keys(document.paths).filter((path) => /^\/auth(?:\/|$)/i.test(path));

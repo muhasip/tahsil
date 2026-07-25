@@ -155,7 +155,8 @@
                 "pages": [
                   "rehberler/hareketler",
                   "rehberler/sayfalama-ve-csv",
-                  "rehberler/dashboard"
+                  "rehberler/dashboard",
+                  "rehberler/kurlar-ve-portfoy-degerleme"
                 ]
               },
               {

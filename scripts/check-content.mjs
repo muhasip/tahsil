@@ -150,8 +150,8 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   }
 }
 
-if (operationCount !== 48) {
-  throw new Error(`Müşteri API operasyon sayısı 48 olmalı, bulunan: ${operationCount}`);
+if (operationCount !== 52) {
+  throw new Error(`Müşteri API operasyon sayısı 52 olmalı, bulunan: ${operationCount}`);
 }
 if (document.servers?.[0]?.url !== 'https://api.tahsil.dev') {
   throw new Error('OpenAPI production server adresi hatalı');

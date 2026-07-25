@@ -7,7 +7,7 @@ hareketi API'lerinin public Mintlify dokümantasyon reposu.
 - Mintlify yayın adresi: https://tahsil.mintlify.site
 - Uygulama: https://app.tahsil.pro
 - API: https://api.tahsil.dev
-- Sözleşme: `openapi/openapi.yaml` (48 banka odaklı müşteri operasyonu)
+- Sözleşme: `openapi/openapi.yaml` (52 banka odaklı müşteri operasyonu)
 
 Bu repo yayınlanan müşteri sözleşmesini, geliştirici entegrasyon rehberlerini ve
 Tahsil arayüzünün müşteri kullanım rehberini içerir. Platform yönetimi, private
