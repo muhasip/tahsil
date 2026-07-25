@@ -11,9 +11,12 @@
   "logo": {
     "light": "/logo/icon-dark.png",
     "dark": "/logo/icon-light.png",
-    "href": "/"
+    "href": "/kullanici-rehberi"
   },
   "favicon": "/logo/tahsil-badge.png",
+  "icons": {
+    "library": "fontawesome"
+  },
   "seo": {
     "metatags": {
       "canonical": "https://tahsil.dev"
@@ -119,8 +122,11 @@
             "icon": "code",
             "groups": [
               {
-                "group": "Genel Bakış",
-                "pages": ["index"]
+                "group": "Hoş geldiniz",
+                "pages": [
+                  "gelistiriciler/neden-tahsil",
+                  "gelistiriciler/temel-ozellikler"
+                ]
               },
               {
                 "group": "Başlangıç",

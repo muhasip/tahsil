@@ -14,6 +14,13 @@ Tahsil arayüzünün müşteri kullanım rehberini içerir. Platform yönetimi, 
 endpoint sözleşmeleri, banka credential değerleri, provider servis ayrıntıları
 ve server kaynak kodu bu repoya dahil edilmez.
 
+Portal üç ana bölüme ayrılır:
+
+- **Kullanıcı Rehberi:** Tahsil web uygulamasındaki görevleri açıklar.
+- **Geliştiriciler:** Tahsil'i, temel yetenekleri ve müşteri API entegrasyonunu
+  açıklar.
+- **API Referansı:** İncelenmiş public OpenAPI sözleşmesini yayınlar.
+
 Salt okunur müşteri operasyonları ile veri değiştirmeyen
 `POST /banks/dashboard/query`, Mintlify playground'da doğrudan production
 API'ye gönderilebilir. API anahtarı ve secret aynı istekte kullanılmalıdır.
