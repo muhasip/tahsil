@@ -8,6 +8,20 @@ Hareket listesindeki açıklamayı seçerek ayrıntı ekranını açın. Üst b�
 işlem tarihi, alınma zamanı, banka, yön, tutar, bakiye, IBAN ve alt hesap
 bilgileri bulunur.
 
+## Raw provider verisini inceleyin
+
+**Raw provider verisi**, bu hareketin provider kimliğiyle eşleşen yakalamaları
+yeniden eskiye sıralar. Aynı hareket farklı sorgularda tekrar geldiyse birden
+fazla kayıt görebilirsiniz.
+
+Raw geçmiş boşsa hareket özellik etkinleşmeden önce alınmış, henüz yeniden
+sorgulanmamış veya saklama süresi dolmuş olabilir.
+
+<Warning>
+  Raw içerikte banka verisi bulunabilir. Yalnız yetkili firma kapsamında
+  inceleyin ve herkese açık kanallarda paylaşmayın.
+</Warning>
+
 ## Manuel eşleşme ekleyin
 
 Manuel eşleşme için `admin` veya `operator` rolü gerekir.
@@ -28,7 +42,8 @@ harici kayıt referansını ve etiketleri ayrı bir kayıt olarak saklar.
 **Eşleşme kayıtları** tablosunda kaynağı, harici kayıt tanımını, etiketleri,
 durumu ve zamanı inceleyin.
 
-- **Manuel** kayıtları silebilirsiniz.
+- **Manuel** kayıtların harici referansını, görünen adını ve etiketlerini
+  düzenleyebilir veya kaydı silebilirsiniz.
 - **Otomatik kural** kayıtlarında kural ve sürüm bilgisi gösterilir.
 - İptal edilmiş otomatik kayıtlar denetim izi olarak görünmeye devam eder.
 

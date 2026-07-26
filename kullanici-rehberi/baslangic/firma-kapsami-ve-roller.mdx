@@ -10,7 +10,7 @@ yönetir.
 
 ## Görüntülenen firmalar
 
-**Görüntülenen firmalar**, Dashboard, hareketler, raporlar ve bağlantı
+**Görüntülenen firmalar**, Dashboard, hareketler, banka hesapları ve bağlantı
 günlükleri gibi okuma ekranlarının hangi firmaları kapsayacağını belirler.
 
 - **Tüm yetkili firmalar** seçimi erişebildiğiniz firmaları birlikte gösterir.
@@ -20,8 +20,9 @@ günlükleri gibi okuma ekranlarının hangi firmaları kapsayacağını belirle
 ## İşlem firması
 
 **İşlem firması**, yeni bağlantı, kayıt, zamanlama veya otomasyon oluştururken
-değişikliğin hangi firmaya yazılacağını belirler. Yazma işlemleri her zaman tek
-bir firma üzerinde yapılır.
+değişikliğin hangi firmaya yazılacağını belirler. Raporlar da tek firma
+kapsamında hazırlanır ve çalıştırılır. Yazma işlemleri her zaman tek bir firma
+üzerinde yapılır.
 
 <Warning>
   Birden fazla firmayı görüntülüyor olsanız bile yeni kayıt oluşturmadan önce
@@ -37,11 +38,17 @@ bir firma üzerinde yapılır.
 | `operator` | Banka bağlantısı, senkronizasyon, zamanlama, kayıt, eşleşme ve otomasyon taslağı işlemlerini yürütür |
 | `viewer` | Yetkili olduğu finansal görünüm ve salt okunur ekranları inceler |
 
-`member` veya `guest` gibi sınırlı roller için kullanılabilir ekranlar ayrıca
-tanımlanan izinlere bağlıdır. Bir işlem düğmesi görünmüyorsa firma yöneticinizden
-rolünüzü kontrol etmesini isteyin.
+Rolün yanında **Banka**, **Otomasyon** ve **Veri modeli** modül izinleri de
+uygulanır. Örneğin `admin` rolü taşıyan ancak **Banka** modülü kapalı bir üye
+banka ekranlarını kullanamaz. Bir sayfa veya işlem düğmesi görünmüyorsa firma
+yöneticinizden rolünüzü ve aktif modüllerinizi birlikte kontrol etmesini
+isteyin.
 
 <Note>
   Arayüzdeki rol kontrolleri yalnız kullanıcı deneyimini düzenler. Her işlem
   sunucu tarafından firma ve yetki kapsamında yeniden doğrulanır.
 </Note>
+
+Üye daveti, rol ve modül yönetimi için
+[Firma ve ekip yönetimi](/kullanici-rehberi/yonetim/firma-ve-ekip) rehberine
+bakın.

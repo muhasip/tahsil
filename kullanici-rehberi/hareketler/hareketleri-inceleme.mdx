@@ -4,25 +4,34 @@ description: "Banka hareketlerini arayın, filtreleyin, sıralayın ve CSV olara
 icon: "money-bill-transfer"
 ---
 
-**Favoriler → Hareketler** sayfası, görüntülenen firma kapsamındaki banka
+**Banka → Hareketler** sayfası, görüntülenen firma kapsamındaki banka
 hareketlerini gösterir. Hareketler banka senkronizasyonuyla oluşur.
 
 ## Arama ve filtreler
 
-Arama alanı açıklama, kişi adı ve hareket referansı içinde arama yapar.
-**Filtreler** menüsünden:
+**Filtreler** menüsündeki **Herhangi bir alanda ara**, açıklama, kişi adı ve
+hareket referansı içinde arama yapar. Aynı menüden:
 
+- Aktif veya pasif kayıt durumunu
 - Giriş veya çıkış yönünü
 - Bankayı ve banka bağlantısını
-- Tarih aralığını
+- Alt hesabı
 - Para birimini
+- İşlem tarihi veya sisteme alınma tarihi aralığını
+- Provider hareket numarasını veya tam IBAN'ı
 - Otomasyon durumunu
 - Minimum ve maksimum tutarı
-- Harici referansı
+- Kaynak, nesne türü ve ID üçlüsünden oluşan harici referansı
+- Normalize referans anahtarını
 - Etiketi
 
-seçebilirsiniz. Etkin filtre sayısı araç çubuğunda görünür. **Filtreleri
-temizle** ile başlangıç görünümüne dönün.
+seçebilirsiniz. Yön, banka, bağlantı, alt hesap, para birimi ve otomasyon durumu
+filtrelerinde birden fazla değer işaretlenebilir. Harici ID, normalize referans
+anahtarı ve etikette birden fazla değer için virgül kullanın.
+
+Etkin filtre sayısı araç çubuğunda görünür. **Filtreleri temizle** ile başlangıç
+görünümüne dönün. Filtreler sayfa bağlantısında tutulduğu için görünümü güvenli
+firma kapsamını koruyarak paylaşabilir veya daha sonra yeniden açabilirsiniz.
 
 ## Tablo görünümü
 
@@ -41,7 +50,7 @@ Alan görünürlüğü aynı tarayıcıdaki firma görünümünüz için hatırl
 2. Sağ üstteki **CSV dışa aktar** düğmesini seçin.
 3. İndirilen `tahsil-hareketler-YYYY-AA-GG.csv` dosyasını açın.
 
-CSV, listedeki seçim filtrelerini ve sıralamayı kullanır. Çok geniş sonuçta
+CSV, listedeki arama, seçim filtreleri ve sıralamayı kullanır. Çok geniş sonuçta
 satır sınırı hatası alırsanız tarih veya banka filtresini daraltın.
 
 <Note>
