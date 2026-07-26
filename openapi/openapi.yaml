@@ -526,10 +526,18 @@ paths:
             maxLength: 500
         - name: currency
           in: query
-          description: Tek para birimi veya virgülle ayrılmış para birimleri.
+          description: Tek kanonik para/varlık kodu veya virgülle ayrılmış kodlar. Kodlar TRY ya da TCMB
+            kanalındaki katalog değerleridir.
           schema:
             type: string
             maxLength: 500
+        - name: transactionType
+          in: query
+          description: Tek kanonik hareket türü veya virgülle ayrılmış hareket türleri. Henüz eşlenmemiş
+            hareketler bu filtreye dahil olmaz.
+          schema:
+            type: string
+            maxLength: 1000
         - name: incoming
           in: query
           description: Büyük/küçük harfe duyarsız true, false, 1, 0, incoming veya outgoing değerlerini kabul
@@ -715,10 +723,18 @@ paths:
             maxLength: 500
         - name: currency
           in: query
-          description: Tek para birimi veya virgülle ayrılmış para birimleri.
+          description: Tek kanonik para/varlık kodu veya virgülle ayrılmış kodlar. Kodlar TRY ya da TCMB
+            kanalındaki katalog değerleridir.
           schema:
             type: string
             maxLength: 500
+        - name: transactionType
+          in: query
+          description: Tek kanonik hareket türü veya virgülle ayrılmış hareket türleri. Henüz eşlenmemiş
+            hareketler bu filtreye dahil olmaz.
+          schema:
+            type: string
+            maxLength: 1000
         - name: incoming
           in: query
           description: Büyük/küçük harfe duyarsız true, false, 1, 0, incoming veya outgoing değerlerini kabul
@@ -2891,6 +2907,24 @@ components:
           type: array
           items:
             type: string
+        transactionType:
+          type: array
+          items:
+            type: string
+            enum:
+              - eft
+              - fast
+              - internal_transfer
+              - swift
+              - cash
+              - card
+              - pos
+              - fee
+              - tax
+              - interest
+              - collection
+              - refund
+              - other
         incoming:
           type: boolean
         accountId:
@@ -3147,6 +3181,8 @@ components:
         currency:
           type: string
           example: TRY
+          description: Kanonik para/varlık kodu; TRY veya TCMB kanalındaki katalog kodlarından biridir.
+            Provider ham kodu public response'ta döndürülmez.
         balance:
           type: number
         blockedBalance:
@@ -3569,6 +3605,29 @@ components:
             - string
             - "null"
           example: TRY
+          description: Kanonik para/varlık kodu; TRY veya TCMB kanalındaki katalog kodlarından biridir.
+            Provider ham kodu public response'ta döndürülmez.
+        transactionType:
+          type:
+            - string
+            - "null"
+          description: Banka, provider hareket kodu, allowlist provider etiketi ve yön üzerinden çözülen
+            kanonik hareket türü; eşleme yoksa null.
+          enum:
+            - eft
+            - fast
+            - internal_transfer
+            - swift
+            - cash
+            - card
+            - pos
+            - fee
+            - tax
+            - interest
+            - collection
+            - refund
+            - other
+            - null
         bankCode:
           type: string
           example: akbank
