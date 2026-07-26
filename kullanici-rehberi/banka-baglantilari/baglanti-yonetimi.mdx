@@ -1,10 +1,10 @@
 ---
 title: "Banka bağlantısını yönetme"
-description: "Bağlantı sağlığını, alt hesapları, credential durumunu ve manuel senkronizasyonu yönetin."
+description: "Bağlantı sağlığını, alt hesapları, banka kimlik bilgilerini, manuel sorguları ve raw geçmişi yönetin."
 icon: "sliders"
 ---
 
-**Favoriler → Banka hesapları** sayfasında bağlantı adına tıklayarak ayrıntı
+**Banka → Banka hesapları** sayfasında bağlantı adına tıklayarak ayrıntı
 ekranını açın.
 
 ## Genel durum
@@ -27,24 +27,58 @@ korunurken **Kur karşılığı** ayrı sütunda gösterilir.
 ## Kimlik bilgileri
 
 **Kimlik bilgileri** sekmesi yalnız `admin` ve `operator` rollerine açıktır.
-Kaydedilmiş gizli değerler tekrar gösterilmez.
+Kaydedilmiş değerleri açmak veya değiştirmek için **Görüntüle ve düzenle**
+düğmesini seçin ve Tahsil hesabınızın güncel parolasıyla yeniden doğrulayın.
+Görüntülenen hassas değerler pencere kapandığında veya beş dakika sonra
+tarayıcıdan temizlenir.
 
-Credential değiştiğinde:
+Kimlik bilgilerini değiştirdiğinizde:
 
-1. Bütün zorunlu alanları yeniden doldurun.
-2. **Güvenli olarak kaydet** düğmesini seçin.
-3. **Kurulum ve sync** sekmesinde kurulumu tekrar çalıştırın.
-4. Kurulum başarılıysa manuel senkronizasyon yapın.
+1. **Görüntüle ve düzenle** düğmesini seçin.
+2. Güncel Tahsil parolanızı girip **Kimlik bilgilerini aç** düğmesini
+   kullanın.
+3. Gerekli alanları değiştirin.
+4. **Provider ile doğrula ve kaydet** düğmesini seçin.
+5. Provider doğrulaması ve alt hesap keşfi tamamlandığında
+   **Bağlantıyı kullanıma aç** seçeneğini kullanın.
+
+Yeni değerler doğrulanamazsa çalışan credential seti ve mevcut alt hesap
+görünümü korunur. **Kimlik bilgilerini kaldır**, bağlantı kaydını ve geçmiş
+verileri korur; yeni sorguları credential tekrar doğrulanana kadar durdurur.
 
 ## Kurulum ve senkronizasyon
 
 | İşlem | Kullanım amacı |
 | --- | --- |
 | **Kurulumu çalıştır** | Credential'ı doğrular ve bankadaki alt hesapları keşfeder |
-| **Şimdi senkronize et** | Yeni hesap ve hareket verilerini sorgular |
+| **Şimdi sorgula** | Provider'ın varsayılan sorgu aralığında yeni hesap ve hareket verilerini alır |
+| **Tarih aralığıyla sorgula** | Destekleyen bankalarda başlangıç ve bitiş gününü birlikte gönderir |
 
-İşlem sürerken aynı düğmeye tekrar basmayın. Sonucu ekrandaki bildirimden ve
-**Genel durum** sekmesinden kontrol edin.
+Tarih aralıklı sorguda iki günü de seçin; başlangıç tarihi bitiş tarihinden
+sonra olamaz. Tarihler `Europe/Istanbul` gününe göre hazırlanır ve banka
+credential'ı olarak saklanmaz.
+
+İşlem sürerken aynı düğmeye tekrar basmayın. Tamamlandığında bildirim alınan,
+yeni ve tekrar hareket sayılarını gösterir. Sonucu **Genel durum** ve
+**Raw veri** sekmelerinden kontrol edin.
+
+## Raw veri geçmişi
+
+**Raw veri** sekmesi kurulum ve sorgu çalışmalarını zaman, işlem, tetikleyici,
+tarih aralığı, sonuç, kayıt sayısı ve saklama sonuyla listeler.
+
+- Başarılı satırdaki görüntüleme düğmesi, üst seviye alanları, alt hesapları ve
+  hareketleri özgün çağrı sırasıyla açar.
+- **Genel durum** alt hesap satırındaki **Raw** düğmesi yalnız o alt hesabın
+  yakalamalarını gösterir.
+- Başarısız çalışmalarda tam yanıt yerine güvenli hata özeti bulunur.
+- Özellik etkinleşmeden önce alınmış bir kayıt ancak yeniden sorgulandığında
+  raw geçmişte görünür.
+
+<Note>
+  Raw içerikte banka verisi bulunabilir. Yalnız yetkili firma kapsamında
+  inceleyin; içeriği destek kaydına veya herkese açık kanala kopyalamayın.
+</Note>
 
 ## Bağlantıyı durdurma veya silme
 

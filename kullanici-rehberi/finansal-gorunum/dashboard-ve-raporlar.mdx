@@ -1,10 +1,10 @@
 ---
-title: "Dashboard ve raporlar"
-description: "Nakit yönünü, para birimi dağılımını, son hareketleri ve bağlantı sağlığını izleyin."
+title: "Dashboard"
+description: "Nakit yönünü, güncel bakiyeleri, para birimi dağılımını, son hareketleri ve bağlantı sağlığını izleyin."
 icon: "chart-column"
 ---
 
-**Favoriler → Dashboard** sayfası, seçili firma kapsamındaki finansal durumu
+**Genel → Dashboard** sayfası, görüntülenen firma kapsamındaki finansal durumu
 özetler. Sağ üstteki dönem seçicisinden **Bugün**, **Son 7 gün** veya
 **Son 30 gün** görünümünü seçin.
 
@@ -12,10 +12,10 @@ icon: "chart-column"
 
 | Kart | Ne gösterir? |
 | --- | --- |
-| **Gelen (TRY)** | Seçili dönemdeki TRY nakit girişleri |
-| **Giden (TRY)** | Seçili dönemdeki TRY nakit çıkışları |
-| **Hareket** | Bütün para birimlerindeki hareket adedi |
-| **Bağlantı** | Görüntülenen banka bağlantısı adedi |
+| **Gelen · TRY** | Seçili dönemdeki TRY nakit girişleri |
+| **Giden · TRY** | Seçili dönemdeki TRY nakit çıkışları |
+| **Toplam hareket** | Bütün para birimlerindeki hareket adedi |
+| **Görünen bağlantı** | Görüntülenen banka bağlantısı adedi |
 | **Toplam portföy** | Muhasebe bakiyelerinin seçilen Piyasa/TCMB kanalı ve hedef para birimindeki karşılığı |
 
 ## Kur bazlı toplam portföy
@@ -30,30 +30,27 @@ bakiye yerine muhasebe bakiyesini kullanır. Eksik veya yedi günden eski kur
 varsa kart **kısmi** durumu, kapsama yüzdesini ve hariç kalan hesap sayısını
 gösterir.
 
-**Para birimi ve yön dağılımı** bölümünde para birimleri birbirine çevrilmeden
-ayrı seriler halinde gösterilir. Her para birimi için giriş, çıkış ve net nakit
-değerini kendi birimi içinde değerlendirin.
+**Güncel banka bakiyeleri**, para birimi bazındaki özgün toplamı ve seçilen
+hedef kur karşılığını gösterir. **Tüm bakiyeler** bağlantısı ayrıntılı
+**Kurlar ve portföy** sayfasını açar.
 
-Sayfanın altındaki:
+**Para birimi ve yön dağılımı** ile **Nakit akışı karşılaştırması**
+bölümlerinde para birimleri birbirine çevrilmeden ayrı seriler halinde
+gösterilir. Her para birimi için giriş, çıkış ve net nakit değerini kendi
+birimi içinde değerlendirin.
 
-- **Son banka hareketleri** tablosundan bir hareketin ayrıntısına geçin.
-- **Bağlantı sağlığı** bölümünden son senkronizasyon durumunu kontrol edin.
-- **Tümünü gör** ile hareket listesini açın.
+Sayfanın altındaki **Son banka hareketleri** tablosundan bir hareketin
+ayrıntısına geçin. **Bağlantı sağlığı** bölümünden son senkronizasyon durumunu
+kontrol edin; **Tümünü gör** ile ilgili listeyi açın.
 
-## Banka raporları
+## Ayrıntılı analiz
 
-**İş Alanı → Raporlar** sayfası günlük nakit akışını daha ayrıntılı inceler.
-Tarih aralığı seçmezseniz son 30 gün gösterilir.
-
-1. Tarih filtresinden başlangıç ve bitiş gününü seçin.
-2. **Para birimi özeti** tablosunda giriş, çıkış ve net tutarları karşılaştırın.
-3. **Nakit akışı** grafiğinde günlük değişimi para birimi bazında izleyin.
-
-<Note>
-  Nakit akışı grafiği hareketleri kendi para biriminde ayrı gösterir. Kur bazlı
-  birleşik görünüm yalnız **Toplam portföy** kartında ve banka hesaplarının kur
-  karşılığı alanında sunulur.
-</Note>
+- Kur noktalarını, değerlenen bakiyeleri ve kapsam dışı hesapları
+  [Kurlar ve portföy](/kullanici-rehberi/finansal-gorunum/kurlar-ve-portfoy)
+  sayfasında inceleyin.
+- Tekrar kullanılabilir analizler, dışa aktarımlar ve e-posta teslimatları için
+  [Rapor oluşturma ve paylaşma](/kullanici-rehberi/finansal-gorunum/rapor-olusturma-ve-paylasma)
+  rehberini kullanın.
 
 <Warning>
   Kur ve portföy değerleri bilgilendirme amaçlıdır. Yatırım tavsiyesi,

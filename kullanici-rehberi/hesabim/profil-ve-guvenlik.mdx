@@ -1,6 +1,6 @@
 ---
 title: "Profil ve güvenlik"
-description: "Kişisel bilgilerinizi, parolanızı, tema tercihinizi ve aktif oturumunuzu yönetin."
+description: "Kişisel bilgilerinizi, parolanızı, erişim politikanızı, tema tercihinizi ve aktif oturumunuzu yönetin."
 icon: "user-shield"
 ---
 
@@ -28,6 +28,36 @@ E-posta adresi bu ekranda salt okunurdur.
 4. **Parolayı değiştir** düğmesini seçin.
 
 Başka hizmetlerde kullanmadığınız, uzun ve benzersiz bir parola seçin.
+
+Parolanızı hatırlamıyorsanız giriş ekranındaki **Şifremi unuttum** bağlantısını
+kullanın. Ayrıntılı adımlar için
+[Kayıt, davet ve parola kurtarma](/kullanici-rehberi/baslangic/kayit-davet-ve-parola)
+rehberine bakın.
+
+## Hesap erişim politikasını sınırlandırın
+
+**Ayarlar → Güvenlik** sayfasındaki **Hesap erişim politikası**, kendi kullanıcı
+hesabınızın hangi ağ ve saatlerden kullanılabileceğini belirler.
+
+- **IP kısıtlaması** ile izin verilen IPv4, IPv6 veya CIDR adreslerini her
+  satıra bir değer gelecek şekilde yazın.
+- **Zaman kısıtlaması** ile IANA saat dilimini, günleri, başlangıç ve bitiş
+  saatlerini belirleyin.
+- Birden fazla çalışma aralığı için **Pencere ekle** seçeneğini kullanın.
+- **Politikayı kaydet** ile değişikliği uygulayın.
+
+<Warning>
+  Kaydettiğiniz politika mevcut IP adresinizi veya saatinizi kapsamıyorsa
+  erişiminiz hemen kesilebilir. Politikayı etkinleştirmeden önce kullandığınız
+  ağları ve saat dilimini doğrulayın.
+</Warning>
+
+## İki adımlı giriş
+
+Hesabınızda iki adımlı doğrulama etkinse giriş sırasında **Uygulama kodu** veya
+tek kullanımlık **Kurtarma kodu** istenir. Bu ekranın kullanımı için
+[Kayıt, davet ve parola kurtarma](/kullanici-rehberi/baslangic/kayit-davet-ve-parola)
+bölümüne bakın.
 
 ## Aktif oturumu kapatın
 

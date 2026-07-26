@@ -1,6 +1,6 @@
 ---
 title: "Banka zamanlamaları"
-description: "Banka bağlantılarının otomatik olarak ne sıklıkta sorgulanacağını planlayın."
+description: "Banka bağlantılarını sabit aralıklarla veya çalışma pencerelerinde otomatik sorgulayın."
 icon: "clock"
 ---
 
@@ -12,11 +12,31 @@ rolü gerekir.
 
 1. **Zamanlama ekle** düğmesini seçin.
 2. Sorgulanacak **Banka bağlantısı** değerini seçin.
-3. **Aralık (dakika)** alanına `1` ile `1440` arasında bir değer girin.
-4. **Oluştur** düğmesini seçin.
+3. **Plan modu** olarak **Sabit aralık** veya **Zaman penceresi** belirleyin.
+4. İsterseniz aynı anda yoğunlaşan sorguları dağıtmak için
+   **Jitter (saniye)** değeri girin.
+5. Firma profilinden gelen **IANA saat dilimi** değerini kontrol edin.
+6. Plan ayrıntılarını tamamlayıp **Oluştur** düğmesini seçin.
 
-Yeni zamanlama `Europe/Istanbul` saat diliminde aktif olarak başlar. Bir banka
-bağlantısı en fazla bir zamanlama taşır.
+Bir banka bağlantısı en fazla bir zamanlama taşır. Yeni zamanlama aktif olarak
+başlar.
+
+### Sabit aralık
+
+**Aralık (dakika)** alanına `1` ile `1440` arasında bir değer girin. Bağlantı,
+gün ve saat ayrımı olmadan bu aralıkla sorgulanır.
+
+### Zaman penceresi
+
+Her pencere için:
+
+1. Çalışılacak günleri seçin.
+2. Başlangıç ve bitiş saatlerini belirleyin.
+3. Pencere içindeki sorgu aralığını dakika olarak girin.
+4. Gerekirse **Pencere ekle** ile başka gün veya saat aralığı oluşturun.
+
+Gece yarısını aşan bir pencere kullanabilirsiniz. Plan, seçtiğiniz IANA saat
+dilimine göre değerlendirilir.
 
 ## Zamanlamaları izleyin
 
@@ -24,11 +44,11 @@ Tabloda aşağıdaki alanlar bulunur:
 
 | Alan | Açıklama |
 | --- | --- |
-| **Plan** | Dakika aralığı veya zaman pencereli plan |
+| **Plan** | Dakika aralığı veya pencere sayısı; saat dilimi ve jitter |
 | **Durum** | Aktif veya Duraklatıldı |
 | **Son çalışma** | En son sorgunun zamanı |
 | **Sonraki çalışma** | Planlanan bir sonraki sorgu |
-| **Son hata** | Müşteriye güvenli hata özeti |
+| **Sonuç** | Yeni/tekrar hareket sayısı veya güvenli hata özeti |
 
 Arama alanıyla banka veya bağlantıyı bulun; durum filtresiyle yalnız aktif ya
 da duraklatılmış kayıtları gösterin.
@@ -36,11 +56,22 @@ da duraklatılmış kayıtları gösterin.
 Satırın sonundaki duraklat/sürdür düğmesini kullanarak planı kapatın veya
 yeniden etkinleştirin.
 
+## Planı düzenleyin veya silin
+
+Zamanlama satırını seçerek **Zamanlama detayı** panelini açın.
+
+- Plan modunu, saat dilimini, jitter değerini, aralığı veya pencereleri
+  değiştirip **Değişiklikleri kaydet** düğmesini kullanın.
+- Sonraki çalışma, son başarı, son hata, son süre, deneme ve ardışık hata
+  bilgilerini inceleyin.
+- **Sil**, otomatik sorgulamayı kaldırır. Geçmiş hareketler ve bağlantı
+  günlükleri korunur.
+
 <Note>
   Banka bağlantısını pasife almak aktif zamanlamayı da durdurur. Bağlantıyı
   yeniden aktifleştirdiğinizde bu nedenle duran zamanlama yeniden planlanır.
 </Note>
 
-Credential eksikliği veya banka isteği hatası görürseniz önce bağlantı
-ayrıntısındaki **Kimlik bilgileri** ile **Kurulum ve sync** sekmelerini kontrol
-edin.
+Banka kimlik bilgisi eksikliği veya istek hatası görürseniz önce bağlantı
+ayrıntısındaki **Kimlik bilgileri**, **Kurulum ve sync** ve **Raw veri**
+sekmelerini kontrol edin.

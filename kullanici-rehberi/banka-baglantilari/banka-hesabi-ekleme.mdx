@@ -9,7 +9,7 @@ Yeni bağlantı oluşturmak için `admin` veya `operator` rolü ve seçili bir
 
 ## Bağlantıyı oluşturun
 
-1. **Favoriler → Banka hesapları** sayfasını açın.
+1. **Banka → Banka hesapları** sayfasını açın.
 2. **Banka hesabı ekle** düğmesini seçin.
 3. Kurulum türünü **Demo banka** veya **Gerçek banka** olarak belirleyin.
 4. Bankayı seçin ve ekibinizin ayırt edebileceği bir **Bağlantı adı** yazın.
@@ -33,17 +33,18 @@ Gerçek bağlantı oluşturulduğunda Tahsil sizi bağlantı ayrıntısına göt
 Bağlantı henüz hesap veya hareket içermez.
 
 1. **Kimlik bilgileri** sekmesini açın.
-2. Bankanın istediği bütün zorunlu alanları doldurun.
-3. **Güvenli olarak kaydet** düğmesini seçin.
-4. **Kurulum ve sync** sekmesine geçin.
-5. Önce **Kurulumu çalıştır**, ardından **Şimdi senkronize et** düğmesini
-   kullanın.
+2. **Kurulumu tamamla** düğmesini seçin.
+3. Bankanın istediği bütün zorunlu alanları doldurun.
+4. **Provider ile doğrula ve kaydet** düğmesini seçin.
+5. Provider erişimi doğrulanıp alt hesaplar keşfedilene kadar pencereyi açık
+   tutun.
+6. **Bağlantıyı kullanıma aç** ile genel duruma dönün.
+7. **Kurulum ve sync** sekmesinde **Şimdi sorgula** düğmesini kullanın.
 
 <Warning>
-  Kaydetme işlemi mevcut banka credential setinin tamamını yeniler. Gizli
-  değerler sonradan ekranda gösterilmediği için zorunlu alanların hepsini
-  yeniden girin. Bu değerleri ekran görüntüsüne, destek kaydına veya uygulama
-  loguna eklemeyin.
+  Banka credential değerlerini ekran görüntüsüne, destek kaydına veya uygulama
+  loguna eklemeyin. Pencere kapandığında hassas alanlar tarayıcıdan
+  temizlenir.
 </Warning>
 
 ## Birden fazla IBAN
@@ -54,7 +55,9 @@ birden fazla IBAN tanımlayabilirsiniz.
 - En az 1, en fazla 10 IBAN ekleyin.
 - **IBAN ekle** ile yeni satır açın.
 - Aynı IBAN'ı farklı boşluk veya harf kullanımıyla tekrar girmeyin.
-- Kurulum sonucunda bulunan hesaplar tek bağlantının alt hesapları olarak
+- Provider doğrulaması bütün hedefler başarılı olmadan bağlantıyı
+  değiştirmez.
+- Doğrulama sonucunda bulunan hesaplar tek bağlantının alt hesapları olarak
   görünür.
 
 Teknik alan adları ve banka farkları için

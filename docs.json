@@ -65,13 +65,16 @@
                 "group": "Başlarken",
                 "pages": [
                   "kullanici-rehberi/baslangic/uygulamaya-giris-ve-gezinme",
+                  "kullanici-rehberi/baslangic/kayit-davet-ve-parola",
                   "kullanici-rehberi/baslangic/firma-kapsami-ve-roller"
                 ]
               },
               {
                 "group": "Finansal görünüm",
                 "pages": [
-                  "kullanici-rehberi/finansal-gorunum/dashboard-ve-raporlar"
+                  "kullanici-rehberi/finansal-gorunum/dashboard-ve-raporlar",
+                  "kullanici-rehberi/finansal-gorunum/kurlar-ve-portfoy",
+                  "kullanici-rehberi/finansal-gorunum/rapor-olusturma-ve-paylasma"
                 ]
               },
               {
@@ -107,6 +110,13 @@
                 "group": "Operasyon",
                 "pages": [
                   "kullanici-rehberi/operasyon/entegrasyonlar-ve-gunlukler"
+                ]
+              },
+              {
+                "group": "Firma yönetimi",
+                "pages": [
+                  "kullanici-rehberi/yonetim/firma-ve-ekip",
+                  "kullanici-rehberi/yonetim/api-anahtarlari"
                 ]
               },
               {

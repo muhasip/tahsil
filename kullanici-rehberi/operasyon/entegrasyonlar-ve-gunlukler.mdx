@@ -45,17 +45,29 @@ denemelerinin güvenli özetini gösterir.
 
 ## Günlükleri filtreleyin
 
-1. Banka, tetikleyici ve sonuç filtrelerinden ihtiyacınız olanları seçin.
-2. Arama alanında bu sayfadaki banka, request kimliği, correlation kimliği
-   veya hata özetini arayın.
+1. Arama alanında **Correlation ID** değerini kullanın.
+2. **Filtreler** menüsünden banka, tetikleyici, sonuç, provider, bağlantı ID,
+   zamanlama ID, request ID, HTTP durum kodu ve tarih aralığını belirleyin.
 3. **Alanlar** menüsünden sütun görünürlüğünü düzenleyin.
-4. Sayfa altındaki kontrollerle diğer sonuçlara geçin.
+4. Sayfa altındaki kontrollerle sunucudaki diğer sonuçlara geçin.
 
-Arama, o anda alınmış sayfadaki kayıtları daraltır. Daha eski kayıt için
-sayfalamayı ve sunucu filtrelerini birlikte kullanın.
+Filtreler sunucu tarafında uygulanır; yalnız ekranda yüklü sayfayı daraltmakla
+sınırlı değildir. **Filtreleri temizle** ile başlangıç görünümüne dönün.
+
+## Günlük ayrıntısını açın
+
+Satırdaki görüntüleme düğmesi **Connector log detayı** panelini açar. Panelde:
+
+- Banka, tetikleyici, HTTP durumu ve süreyi
+- Request ID ve Correlation ID değerlerini
+- Varsa güvenli provider hata kodu ve mesajını
+- **Redakte edilmiş istek** ile **Redakte edilmiş yanıt** içeriğini
+
+inceleyebilirsiniz.
 
 <Note>
-  Günlükler Tahsil veya banka credential değerlerini ve ham banka cevabını
-  göstermez. Destek talebinde yalnız güvenli hata kodunu, request kimliğini,
-  correlation kimliğini ve zamanı paylaşın.
+  Bağlantı günlüklerindeki hassas alanlar maskelenir. Tam provider yakalaması
+  gerekiyorsa banka bağlantısının **Raw veri** sekmesini kullanın. Destek
+  talebinde yalnız güvenli hata kodunu, request kimliğini, correlation
+  kimliğini ve zamanı paylaşın.
 </Note>

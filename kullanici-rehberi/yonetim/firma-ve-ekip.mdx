@@ -1,0 +1,58 @@
+---
+title: "Firma ve ekip yönetimi"
+description: "Firma profilini, üyeleri, rolleri, modül yetkilerini ve bekleyen davetleri yönetin."
+icon: "building"
+---
+
+## Firma profilini güncelleyin
+
+**Ayarlar → Firma profili** sayfası seçili işlem firmasının kurumsal ve
+bölgesel bilgilerini gösterir.
+
+Firma `admin` rolü:
+
+1. **Firma adı**, isteğe bağlı **Vergi numarası**, **E-posta** ve **Telefon**
+   alanlarını düzenler.
+2. İki harfli **Ülke** kodunu ve IANA **Saat dilimi** değerini kontrol eder.
+3. **Değişiklikleri kaydet** düğmesini seçer.
+
+Firma kodu değiştirilemez. Diğer roller firma profilini salt okunur görür.
+
+## Üye davet edin
+
+**Ayarlar → Ekip** sayfasında `admin` rolü:
+
+1. **Üye davet et** düğmesini seçer.
+2. Üyenin e-posta adresini girer.
+3. **Admin**, **Operatör** veya **İzleyici** rolünü belirler.
+4. En az bir **Aktif modül** seçer: **Banka**, **Otomasyon** veya
+   **Veri modeli**.
+5. **Davet gönder** düğmesini kullanır.
+
+Davet kodu yedi gün geçerlidir. **Bekleyen davetler** bölümünden kodu yeniden
+gönderebilir veya daveti iptal edebilirsiniz.
+
+## Rol ve modül yetkilerini değiştirin
+
+**Aktif üyeler** tablosu üyenin rolünü, modüllerini ve son erişim zamanını
+gösterir. Satırdaki işlem düğmesinden **Üye rolü ve yetkileri** panelini açın,
+değişiklikleri yapın ve **Yetkileri kaydet** seçeneğini kullanın.
+
+| Rol | Temel sorumluluk |
+| --- | --- |
+| **Admin** | Firma, ekip ve API anahtarlarını yönetir; yetkili olduğu modüllerde yönetim işlemlerini yapar |
+| **Operatör** | Yetkili olduğu modüllerde bağlantı, sorgu, zamanlama ve kayıt işlemlerini yürütür |
+| **İzleyici** | Yetkili olduğu modüllerde salt okunur finans ve operasyon verilerini inceler |
+
+Rol tek başına yeterli değildir. Kullanıcının ilgili **Aktif modül** izni de
+bulunmalıdır.
+
+## Üyeliği kaldırın
+
+Üye satırındaki kaldırma işlemi kullanıcının seçili firmaya erişimini kapatır.
+Diğer firmalardaki üyelikleri etkilenmez.
+
+<Warning>
+  Son aktif adminin rolünü düşüremez veya üyeliğini kaldıramazsınız. Önce başka
+  bir aktif üyeye **Admin** rolü verin.
+</Warning>
